@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f8d7e3" id="themeColor">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="مصاريفي">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<title>مصاريفي</title>
+<style>
+  /* ---------- Light colors ---------- */
+  :root{
+    --bg:#fdf7f9; --card:#ffffff; --ink:#5b4656; --muted:#b39dab; --line:#f6e6ee;
+    --pink:#f6b8cc; --pink-deep:#e58aab; --pink-soft:#fdeef3;
+    --lav:#d8c9f3; --lav-soft:#f4effc;
+    --in:#6cc4a4; --in-soft:#eaf8f2;
+    --out:#e8899f; --out-soft:#fdeef1;
+    --head1:#fcd3e1; --head2:#e6d8fa; --head-btn:rgba(255,255,255,.55);
+    --shadow:rgba(229,138,171,.10); --overlay:rgba(91,70,86,.25); --ph:#e9d9e1;
+  }
+  /* ---------- Dark colors ---------- */
+  html.dark{
+    --bg:#1d1820; --card:#2a232d; --ink:#f3e6ee; --muted:#a3909c; --line:#3a313d;
+    --pink:#d98aa6; --pink-deep:#d97a9c; --pink-soft:#3d2934;
+    --lav:#9d88c9; --lav-soft:#332b40;
+    --in:#6cc4a4; --in-soft:#1f3530;
+    --out:#e8899f; --out-soft:#3d2830;
+    --head1:#4b2e40; --head2:#352d52; --head-btn:rgba(255,255,255,.12);
+    --shadow:rgba(0,0,0,.25); --overlay:rgba(0,0,0,.5); --ph:#4a3f4c;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--ink);
+       padding-bottom:calc(100px + env(safe-area-inset-bottom));transition:background .25s,color .25s}
+  button{font-family:inherit;color:inherit;cursor:pointer}
+
+  header{background:linear-gradient(135deg,var(--head1) 0%,var(--head2) 100%);padding:calc(18px + env(safe-area-inset-top)) 18px 70px;
+         border-radius:0 0 32px 32px;position:relative}
+  .hello{font-size:15px;opacity:.85;margin:0}
+  header h1{margin:2px 0 0;font-size:24px;font-weight:700;letter-spacing:.3px}
+  .quick{position:absolute;z-index:2;top:calc(16px + env(safe-area-inset-top));inset-inline-end:16px;display:flex;gap:8px}
+  .quick button{background:var(--head-btn);border:0;width:38px;height:38px;border-radius:50%;font-size:17px}
+  .month{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:14px}
+  .month button{background:var(--head-btn);border:0;width:34px;height:34px;border-radius:50%;font-size:16px}
+  .month span{font-size:15px;font-weight:600;min-width:130px;text-align:center}
+
+  main{padding:0 16px;max-width:560px;margin:-54px auto 0;position:relative}
+  .card{background:var(--card);border-radius:24px;padding:18px;margin-bottom:14px;box-shadow:0 6px 20px var(--shadow)}
+  .card h2{font-size:14px;margin:0 0 12px;color:var(--muted);font-weight:600}
+
+  .balance{text-align:center}
+  .balance small{color:var(--muted);font-size:13px}
+  .balance .big{font-size:34px;font-weight:700;direction:ltr;margin:2px 0 14px}
+  .pills{display:flex;gap:10px}
+  .pill{flex:1;border-radius:18px;padding:10px 6px;text-align:center}
+  .pill.in{background:var(--in-soft)} .pill.out{background:var(--out-soft)}
+  .pill small{display:block;font-size:12px;color:var(--muted)}
+  .pill b{display:block;font-size:16px;direction:ltr;margin-top:2px}
+  .pill.in b{color:var(--in)} .pill.out b{color:var(--out)}
+  .pill.carry{background:var(--lav-soft)} .pill.carry b{color:var(--acc2d)}
+  .lbp{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);font-size:13px;color:var(--muted);
+       display:flex;justify-content:space-around;flex-wrap:wrap;gap:6px}
+  .lbp b{direction:ltr;display:inline-block;color:var(--ink);font-weight:600}
+
+  .cat-row{display:flex;align-items:center;gap:10px;margin:10px 0}
+  .cat-ico{width:36px;height:36px;border-radius:12px;background:var(--pink-soft);display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}
+  .cat-mid{flex:1;min-width:0}
+  .cat-top{display:flex;justify-content:space-between;font-size:14px}
+  .cat-top span:last-child{color:var(--muted)}
+  .ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+  .bar{height:7px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:6px}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--lav),var(--pink));border-radius:6px}
+
+  .tabs,.seg{display:flex;background:var(--bg);border-radius:16px;padding:4px;margin-bottom:6px}
+  .tabs button,.seg button{flex:1;border:0;background:transparent;border-radius:12px;padding:8px 4px;font-size:14px;color:var(--muted)}
+  .tabs button.on,.seg button.on{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 2px 6px rgba(0,0,0,.06)}
+  .item{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+  .item:last-child{border-bottom:0}
+  .item .info{flex:1;min-width:0}
+  .item .info b{display:block;font-size:15px;font-weight:600}
+  .item .info small{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+  .item .amt{font-weight:700;direction:ltr;font-size:15px}
+  .amt.in{color:var(--in)} .amt.out{color:var(--out)}
+  .empty{color:var(--muted);text-align:center;padding:18px 0;font-size:14px}
+
+  .tools{display:flex;gap:10px}
+  .tools button,.tools label{flex:1;padding:11px;border-radius:16px;border:0;background:var(--lav-soft);font-size:14px;text-align:center;margin:0;cursor:pointer}
+  .set-label{font-size:13px;color:var(--muted);margin:18px 0 6px}
+  .swatches{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .sw{border:2px solid transparent;background:var(--bg);border-radius:14px;padding:8px 2px;font-size:11px;text-align:center;color:var(--ink)}
+  .sw i{display:block;width:30px;height:30px;border-radius:50%;margin:0 auto 5px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.6)}
+  .sw.on{border-color:var(--pink-deep);background:var(--pink-soft);font-weight:600}
+
+  .bottom{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(14px + env(safe-area-inset-bottom));
+          background:linear-gradient(to top,var(--bg) 70%,transparent);display:flex;gap:10px;justify-content:center}
+  .bottom button{flex:1;max-width:220px;border:0;border-radius:22px;padding:15px;font-size:16px;font-weight:700;color:#fff}
+  .add-out{background:var(--out);box-shadow:0 6px 16px rgba(0,0,0,.12)}
+  .add-in{background:var(--in);box-shadow:0 6px 16px rgba(108,196,164,.35)}
+
+  /* ---------- Entry sheet ---------- */
+  .sheet-bg{position:fixed;inset:0;background:var(--overlay);display:none;align-items:flex-end;justify-content:center;z-index:10}
+  .sheet-bg.show{display:flex}
+  .sheet{background:var(--card);width:100%;max-width:560px;border-radius:30px 30px 0 0;padding:10px 18px calc(16px + env(safe-area-inset-bottom));
+         max-height:94vh;overflow:auto;animation:up .22s ease-out}
+  @keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+  .grab{width:44px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 10px}
+  .sheet-head{display:flex;align-items:center;justify-content:space-between}
+  .sheet-head h3{margin:0;font-size:17px}
+  .x{border:0;background:var(--bg);width:32px;height:32px;border-radius:50%;font-size:15px;color:var(--muted)}
+  .type-toggle{display:flex;background:var(--bg);border-radius:16px;padding:4px;margin:10px 0 2px}
+  .type-toggle button{flex:1;border:0;background:transparent;padding:9px;border-radius:12px;font-size:15px;color:var(--muted)}
+  .type-toggle button.on[data-type=out]{background:var(--out);color:#fff;font-weight:600}
+  .type-toggle button.on[data-type=in]{background:var(--in);color:#fff;font-weight:600}
+
+  .amount{text-align:center;padding:8px 0 4px}
+  .amount .num{font-size:36px;font-weight:700;direction:ltr;unicode-bidi:isolate;min-height:44px}
+  .amount .num.ph{color:var(--ph)}
+  .cur{display:inline-flex;background:var(--bg);border-radius:14px;padding:3px;margin-top:4px}
+  .cur button{border:0;background:transparent;padding:6px 16px;border-radius:11px;font-size:14px;color:var(--muted)}
+  .cur button.on{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 2px 6px rgba(0,0,0,.06)}
+
+  .chips{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:12px 0 4px}
+  .chip{border:2px solid transparent;background:var(--bg);border-radius:14px;padding:6px 1px;font-size:11px;text-align:center;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .chip span{display:block;font-size:19px;margin-bottom:1px}
+  .chip.on{border-color:var(--pink);background:var(--pink-soft)}
+  .newcat{display:none;gap:8px;margin-top:6px}
+  .newcat.show{display:flex}
+
+  .extras{display:flex;gap:8px;margin:8px 0}
+  input{width:100%;padding:11px 12px;border:0;border-radius:14px;font-size:15px;background:var(--bg);font-family:inherit;color:var(--ink);outline:none}
+  input:focus{box-shadow:0 0 0 2px var(--pink)}
+  html.dark input[type=date]{color-scheme:dark}
+  .date-row{display:flex;align-items:center;gap:6px;margin:0 0 8px}
+  .date-lbl{font-size:13px;color:var(--muted);white-space:nowrap}
+  .date-row button{border:0;background:var(--bg);border-radius:12px;padding:9px 10px;font-size:13px;color:var(--muted);white-space:nowrap}
+  .date-row button.on{background:var(--pink-soft);color:var(--pink-deep);font-weight:600}
+  #fDate{flex:1;min-width:0}
+  #fDate.past{box-shadow:0 0 0 2px var(--pink)}
+  .p-row .p-date{font-size:11px;color:var(--muted)}
+
+  .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;direction:ltr;margin-top:6px}
+  .pad button{border:0;background:var(--bg);border-radius:14px;padding:10px 0;font-size:20px;font-weight:500}
+  .pad button:active{background:var(--pink-soft)}
+  .actions{display:flex;gap:8px;margin-top:12px;position:sticky;bottom:calc(-16px - env(safe-area-inset-bottom));background:var(--card);padding:8px 0 calc(16px + env(safe-area-inset-bottom));margin-bottom:calc(-16px - env(safe-area-inset-bottom))}
+  .more{flex:1;border:2px dashed var(--pink);background:var(--card);border-radius:18px;padding:12px;font-size:15px;font-weight:600;color:var(--pink-deep)}
+  .save{flex:1.3;border:0;border-radius:18px;padding:14px;font-size:16px;font-weight:700;color:#fff;
+        background:linear-gradient(135deg,var(--pink-deep),var(--acc2))}
+  .pending{margin-top:12px;background:var(--bg);border-radius:18px;padding:8px 12px;display:none;max-height:170px;overflow:auto}
+  .pending.show{display:block}
+  .pending h4{margin:2px 0 4px;font-size:13px;color:var(--muted);font-weight:600}
+  .p-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .p-row:last-child{border-bottom:0}
+  .p-row .p-name{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .p-row .p-name small{color:var(--muted)}
+  .p-row b{direction:ltr;unicode-bidi:isolate}
+  .p-row b.in{color:var(--in)} .p-row b.out{color:var(--out)}
+  .p-row button{border:0;background:var(--card);width:26px;height:26px;border-radius:50%;font-size:12px;color:var(--muted);flex:none}
+  .del{width:100%;border:0;background:transparent;color:var(--out);font-size:14px;padding:10px;margin-top:4px}
+
+  /* ---------- Print (A4) ---------- */
+  #printArea{display:none}
+  @media print{
+    @page{size:A4;margin:14mm}
+    body{background:#fff !important;padding:0 !important;color:#5b4656}
+    header,main,.bottom,.sheet-bg,.toast{display:none !important}
+    #printArea{display:block;font-size:12.5px;color:#5b4656;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
+  .pr-head{background:linear-gradient(135deg,var(--p-head1),var(--p-head2));border:1.5px solid var(--p-line);border-radius:22px;padding:18px 22px;display:flex;justify-content:space-between;align-items:center}
+  .pr-head h1{margin:0;font-size:26px}
+  .pr-head .m{font-size:17px;font-weight:600;margin-top:2px}
+  .pr-head small{display:block;color:#8d7486;margin-top:4px;font-size:11px}
+  .pr-flower{font-size:44px}
+  .pr-sum{display:flex;gap:10px;margin:16px 0}
+  .pr-box{flex:1;border-radius:18px;padding:12px;text-align:center;border:1.5px solid var(--p-line)}
+  .pr-box small{display:block;color:#a08a99;font-size:11.5px}
+  .pr-box b{display:block;font-size:20px;margin-top:3px;direction:ltr}
+  .pr-box.in{background:#f4fcf8} .pr-box.in b{color:#5cbf9a}
+  .pr-box.out{background:var(--p-out-bg)} .pr-box.out b{color:var(--p-out)}
+  .pr-box.left{background:var(--p-left-bg)} .pr-box.left b{color:var(--p-left)}
+  .pr-box.carry{background:#fffaf3} .pr-box.carry b{color:#e0a96d}
+  .pr-lbp{text-align:center;color:#8d7486;font-size:12px;margin:-6px 0 14px}
+  .pr-lbp b{direction:ltr;display:inline-block;color:#5b4656}
+  .pr-title{font-size:15px;font-weight:700;margin:18px 0 8px;display:flex;align-items:center;gap:6px}
+  .pr-title::after{content:"";flex:1;height:1.5px;background:var(--p-line);margin-inline-start:6px}
+  table.pr{width:100%;border-collapse:separate;border-spacing:0;border-radius:16px;overflow:hidden;border:1.5px solid var(--p-line)}
+  table.pr th{background:var(--p-th);color:var(--p-thc);font-weight:700;padding:8px 10px;text-align:start;font-size:12px}
+  table.pr td{padding:7px 10px;border-top:1px solid var(--p-line);vertical-align:top}
+  table.pr tr:nth-child(even) td{background:var(--p-even)}
+  table.pr tr{break-inside:avoid}
+  table.pr td.amt{direction:ltr;text-align:end;font-weight:700;white-space:nowrap}
+  table.pr td.amt.in{color:#5cbf9a} table.pr td.amt.out{color:var(--p-out)}
+  .pr-foot{text-align:center;color:#c4aebb;font-size:11px;margin-top:18px}
+
+  .toast{position:fixed;top:calc(16px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:var(--card);color:var(--ink);
+         padding:10px 20px;border-radius:20px;font-size:14px;display:none;z-index:20;box-shadow:0 6px 20px var(--shadow)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="quick">
+    <button id="printBtn" aria-label="Print">🖨️</button>
+    <button id="setBtn" aria-label="Settings">⚙️</button>
+    <button id="themeQuick" aria-label="Dark / Light">🌙</button>
+  </div>
+  <p class="hello" data-t="hello"></p>
+  <h1 data-t="title"></h1>
+  <div class="month">
+    <button id="prevM">‹</button>
+    <span id="monthLabel"></span>
+    <button id="nextM">›</button>
+  </div>
+</header>
+
+<main>
+  <div class="card balance" id="balance"></div>
+
+  <div class="card">
+    <h2 data-t="where"></h2>
+    <div id="cats"></div>
+  </div>
+
+  <div class="card">
+    <div class="tabs">
+      <button data-f="all" class="on" data-t="all"></button>
+      <button data-f="out" data-t="expenses"></button>
+      <button data-f="in" data-t="incomes"></button>
+    </div>
+    <div id="list"></div>
+  </div>
+
+  <div class="card">
+    <h2 data-t="backup"></h2>
+    <div class="tools">
+      <button id="exportBtn" data-t="exportBtn"></button>
+      <label><span data-t="importBtn"></span><input type="file" id="importFile" accept=".json,application/json" hidden></label>
+    </div>
+  </div>
+</main>
+
+<div class="bottom">
+  <button class="add-in" id="addIn" data-t="addIn"></button>
+  <button class="add-out" id="addOut" data-t="addOut"></button>
+</div>
+
+<div class="sheet-bg" id="sheetBg">
+  <div class="sheet">
+    <div class="grab"></div>
+    <div class="sheet-head">
+      <h3 id="sheetTitle"></h3>
+      <button class="x" id="closeBtn">✕</button>
+    </div>
+
+    <div class="type-toggle" id="typeSeg">
+      <button data-t="typeOut" data-type="out"></button>
+      <button data-t="typeIn" data-type="in"></button>
+    </div>
+
+    <div class="amount">
+      <div class="num" id="amtShow">0</div>
+      <div class="cur" id="curSeg">
+        <button data-c="USD" data-t="usd"></button>
+        <button data-c="LBP" data-t="lbp"></button>
+      </div>
+    </div>
+
+    <div class="chips" id="chips"></div>
+    <div class="newcat" id="newCat">
+      <input id="newCatName" data-ph="newCatPh">
+    </div>
+
+    <div class="extras">
+      <input id="fNote" data-ph="notePh">
+    </div>
+    <div class="date-row">
+      <span class="date-lbl" data-t="dateLbl"></span>
+      <button data-d="0" data-t="today"></button>
+      <button data-d="1" data-t="yesterday"></button>
+      <input id="fDate" type="date">
+    </div>
+
+    <div class="pad" id="pad">
+      <button>1</button><button>2</button><button>3</button>
+      <button>4</button><button>5</button><button>6</button>
+      <button>7</button><button>8</button><button>9</button>
+      <button>.</button><button>0</button><button data-k="back">⌫</button>
+    </div>
+
+    <div class="pending" id="pending"></div>
+
+    <div class="actions">
+      <button class="more" id="moreBtn" data-t="more"></button>
+      <button class="save" id="saveBtn"></button>
+    </div>
+    <button class="del" id="delBtn" style="display:none" data-t="del"></button>
+  </div>
+</div>
+
+<!-- Settings panel (opens from the ⚙️ button) -->
+<div class="sheet-bg" id="setBg">
+  <div class="sheet">
+    <div class="grab"></div>
+    <div class="sheet-head">
+      <h3 data-t="settings"></h3>
+      <button class="x" id="setClose">✕</button>
+    </div>
+    <div class="set-label" data-t="language"></div>
+    <div class="seg" id="langSeg">
+      <button data-l="ar">عربي</button>
+      <button data-l="en">English</button>
+      <button data-l="fr">Français</button>
+    </div>
+    <div class="set-label" data-t="who"></div>
+    <div class="seg" id="genderSeg">
+      <button data-g="f" data-t="girl"></button>
+      <button data-g="m" data-t="boy"></button>
+    </div>
+    <div class="set-label" data-t="colors"></div>
+    <div class="swatches" id="swatches"></div>
+    <div class="set-label" data-t="theme"></div>
+    <div class="seg" id="themeSeg">
+      <button data-m="light" data-t="light"></button>
+      <button data-m="dark" data-t="dark"></button>
+      <button data-m="auto" data-t="auto"></button>
+    </div>
+    <div style="height:10px"></div>
+  </div>
+</div>
+
+<div id="printArea"></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   Translations — to add a language, copy one block and translate it
+   ========================================================= */
+const LANGS = {
+  ar: {
+    dir:'rtl', hello:'أهلا فيكي 🌸', title:'مصاريفي',
+    months:['كانون الثاني','شباط','آذار','نيسان','أيار','حزيران','تموز','آب','أيلول','تشرين الأول','تشرين الثاني','كانون الأول'],
+    left:'الباقي معك هالشهر', in:'دخل', out:'صرفت', inLbp:'بالليرة:', remain:'باقي', lbpSym:'ل.ل',
+    where:'وين راحو المصاري؟', noSpend:'بعد ما صرفتي شي هالشهر ✨',
+    all:'الكل', expenses:'مصاريف', incomes:'مداخيل', emptyList:'ما في شي مسجّل هون بعد 🌷',
+    settings:'الإعدادات ⚙️', language:'اللغة', theme:'الشكل', light:'☀️ فاتح', dark:'🌙 داكن', auto:'📱 متل التلفون',
+    backup:'نسخة احتياطية', exportBtn:'💾 حفظ نسخة', importBtn:'📂 استرجاع نسخة',
+    addIn:'＋ مدخول', addOut:'－ مصروف', typeOut:'مصروف', typeIn:'مدخول',
+    newOut:'مصروف جديد', newIn:'مدخول جديد', edit:'تعديل',
+    usd:'$ دولار', lbp:'ل.ل ليرة', newChip:'جديد', newCatPh:'اسم النوع الجديد', notePh:'📝 ملاحظة (اختياري)',
+    more:'＋ زيدي كمان', save:'حفظ 💗', saveAll:n=>`حفظ الكل (${n}) 💗`, del:'🗑️ محي هيدا', ready:n=>`جاهزين للحفظ (${n})`,
+    tAmount:'اكتبي المبلغ 🙂', tCatName:'اكتبي اسم النوع', tPickCat:'نقّي النوع 🙂', tAdded:'انزاد ✓ دخّلي يلي بعدو',
+    tSaved:'انحفظ 💗', tSavedN:n=>`انحفظو ${n} 💗`, tDeleted:'انمحى', tExported:'انحفظت النسخة بالـ Downloads 💾',
+    tImported:'رجعت المعلومات 💗', tBadFile:'الملف مش صحيح', tSaveFail:'ما قدرت إحفظ! جرّبي تاخدي نسخة احتياطية',
+    cClose:n=>`في ${n} شغلات بعد ما انحفظو. بدك تسكّري بلا حفظ؟`, cDel:'أكيد بدك تمحيه؟',
+    cImport:'هيدا رح يبدّل كل شي موجود بالمعلومات يلي بالنسخة. أكيد؟',
+    carry:'من الشهر الماضي',
+    who:'مين عم يستعمل التطبيق؟', girl:'👧 بنت', boy:'👦 شب', colors:'الألوان 🎨',
+    m:{ hello:'أهلا فيك 👋', noSpend:'بعد ما صرفت شي هالشهر ✨', more:'＋ زيد كمان',
+        tAmount:'اكتب المبلغ 🙂', tCatName:'اكتب اسم النوع', tPickCat:'اختار النوع 🙂', tAdded:'انزاد ✓ دخّل يلي بعدو',
+        tSaveFail:'ما قدرت إحفظ! جرّب تاخد نسخة احتياطية', cClose:n=>`في ${n} شغلات بعد ما انحفظو. بدك تسكّر بلا حفظ؟` },
+    dateLbl:'📅 إيمتى؟', today:'اليوم', yesterday:'مبارح',
+    pReport:'كشف مصاريفي', pPrinted:'انطبع بتاريخ', pDate:'التاريخ', pType:'النوع', pCat:'الفئة', pNote:'ملاحظة', pAmount:'المبلغ',
+    pDetails:'كل التفاصيل 📝', pFoot:'معمول بحب 💗', pNothing:'ما في شي مسجّل بهالشهر لينطبع'
+  },
+  en: {
+    dir:'ltr', hello:'Hi there 🌸', title:'My Expenses',
+    months:['January','February','March','April','May','June','July','August','September','October','November','December'],
+    left:'Left this month', in:'Income', out:'Spent', inLbp:'In LBP:', remain:'Left', lbpSym:'LBP',
+    where:'Where did the money go?', noSpend:'Nothing spent this month yet ✨',
+    all:'All', expenses:'Expenses', incomes:'Income', emptyList:'Nothing recorded here yet 🌷',
+    settings:'Settings ⚙️', language:'Language', theme:'Appearance', light:'☀️ Light', dark:'🌙 Dark', auto:'📱 Like phone',
+    backup:'Backup', exportBtn:'💾 Save backup', importBtn:'📂 Restore backup',
+    addIn:'＋ Income', addOut:'－ Expense', typeOut:'Expense', typeIn:'Income',
+    newOut:'New expense', newIn:'New income', edit:'Edit',
+    usd:'$ Dollar', lbp:'LBP Lira', newChip:'New', newCatPh:'New category name', notePh:'📝 Note (optional)',
+    more:'＋ Add another', save:'Save 💗', saveAll:n=>`Save all (${n}) 💗`, del:'🗑️ Delete this', ready:n=>`Ready to save (${n})`,
+    tAmount:'Enter the amount 🙂', tCatName:'Type the category name', tPickCat:'Pick a category 🙂', tAdded:'Added ✓ enter the next one',
+    tSaved:'Saved 💗', tSavedN:n=>`Saved ${n} 💗`, tDeleted:'Deleted', tExported:'Backup saved in Downloads 💾',
+    tImported:'Data restored 💗', tBadFile:'This file is not valid', tSaveFail:"Couldn't save! Try taking a backup",
+    cClose:n=>`${n} items are not saved yet. Close without saving?`, cDel:'Are you sure you want to delete it?',
+    cImport:'This will replace everything with the data in the backup. Are you sure?',
+    carry:'From last month',
+    who:'Who uses the app?', girl:'👧 Girl', boy:'👦 Boy', colors:'Colors 🎨',
+    m:{ hello:'Hi there 👋' },
+    dateLbl:'📅 When?', today:'Today', yesterday:'Yesterday',
+    pReport:'Monthly statement', pPrinted:'Printed on', pDate:'Date', pType:'Type', pCat:'Category', pNote:'Note', pAmount:'Amount',
+    pDetails:'All details 📝', pFoot:'Made with love 💗', pNothing:'Nothing recorded this month to print'
+  },
+  fr: {
+    dir:'ltr', hello:'Coucou 🌸', title:'Mes Dépenses',
+    months:['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'],
+    left:'Reste ce mois-ci', in:'Revenus', out:'Dépensé', inLbp:'En LBP :', remain:'Reste', lbpSym:'LBP',
+    where:"Où est passé l'argent ?", noSpend:'Aucune dépense ce mois-ci ✨',
+    all:'Tout', expenses:'Dépenses', incomes:'Revenus', emptyList:'Rien d’enregistré pour le moment 🌷',
+    settings:'Paramètres ⚙️', language:'Langue', theme:'Apparence', light:'☀️ Clair', dark:'🌙 Sombre', auto:'📱 Comme le tél',
+    backup:'Sauvegarde', exportBtn:'💾 Sauvegarder', importBtn:'📂 Restaurer',
+    addIn:'＋ Revenu', addOut:'－ Dépense', typeOut:'Dépense', typeIn:'Revenu',
+    newOut:'Nouvelle dépense', newIn:'Nouveau revenu', edit:'Modifier',
+    usd:'$ Dollar', lbp:'LBP Livre', newChip:'Nouveau', newCatPh:'Nom de la catégorie', notePh:'📝 Note (facultatif)',
+    more:'＋ Ajouter encore', save:'Enregistrer 💗', saveAll:n=>`Tout enregistrer (${n}) 💗`, del:'🗑️ Supprimer', ready:n=>`Prêts à enregistrer (${n})`,
+    tAmount:'Saisis le montant 🙂', tCatName:'Écris le nom de la catégorie', tPickCat:'Choisis une catégorie 🙂', tAdded:'Ajouté ✓ saisis le suivant',
+    tSaved:'Enregistré 💗', tSavedN:n=>`${n} enregistrés 💗`, tDeleted:'Supprimé', tExported:'Sauvegarde dans Téléchargements 💾',
+    tImported:'Données restaurées 💗', tBadFile:"Ce fichier n'est pas valide", tSaveFail:"Impossible d'enregistrer ! Fais une sauvegarde",
+    cClose:n=>`${n} éléments ne sont pas enregistrés. Fermer quand même ?`, cDel:'Tu es sûre de vouloir supprimer ?',
+    cImport:'Cela remplacera toutes les données par la sauvegarde. Tu es sûre ?',
+    carry:'Du mois dernier',
+    who:"Qui utilise l'appli ?", girl:'👧 Fille', boy:'👦 Garçon', colors:'Couleurs 🎨',
+    m:{ hello:'Salut 👋', cDel:'Tu es sûr de vouloir supprimer ?', cImport:'Cela remplacera toutes les données par la sauvegarde. Tu es sûr ?' },
+    dateLbl:'📅 Quand ?', today:"Aujourd'hui", yesterday:'Hier',
+    pReport:'Relevé du mois', pPrinted:'Imprimé le', pDate:'Date', pType:'Type', pCat:'Catégorie', pNote:'Note', pAmount:'Montant',
+    pDetails:'Tous les détails 📝', pFoot:'Fait avec amour 💗', pNothing:'Rien à imprimer pour ce mois'
+  }
+};
+// Category names are stored in Arabic; this shows them in the chosen language
+const CAT_NAMES = {
+  'أكل':{en:'Food',fr:'Nourriture'}, 'قهوة':{en:'Coffee',fr:'Café'}, 'بنزين':{en:'Fuel',fr:'Essence'},
+  'مواصلات':{en:'Transport',fr:'Transport'}, 'فواتير':{en:'Bills',fr:'Factures'}, 'تلفون':{en:'Phone',fr:'Téléphone'},
+  'لبس':{en:'Clothes',fr:'Vêtements'}, 'مكياج':{en:'Makeup',fr:'Maquillage'}, 'صحة':{en:'Health',fr:'Santé'},
+  'بيت':{en:'Home',fr:'Maison'}, 'طلعات':{en:'Outings',fr:'Sorties'}, 'هدايا':{en:'Gifts',fr:'Cadeaux'},
+  'أخرى':{en:'Other',fr:'Autre'}, 'معاش':{en:'Salary',fr:'Salaire'}, 'شغل إضافي':{en:'Extra work',fr:'Travail en plus'},
+  'هدية':{en:'Gift',fr:'Cadeau'}
+};
+
+/* ---------- Data ---------- */
+const KEY = 'masari-data-v2';
+const SETTINGS_KEY = 'masari-settings';
+const DEFAULT_CATS = {
+  out: ['أكل','قهوة','بنزين','مواصلات','فواتير','تلفون','لبس','مكياج','صحة','بيت','طلعات','هدايا','أخرى'],
+  in:  ['معاش','شغل إضافي','هدية','أخرى']
+};
+const ICONS = {
+  'أكل':'🍽️','قهوة':'☕','بنزين':'⛽','مواصلات':'🚕','فواتير':'💡','تلفون':'📱','لبس':'👗','مكياج':'💄',
+  'صحة':'💊','بيت':'🏠','طلعات':'🎀','هدايا':'🎁','أخرى':'✨','معاش':'💼','شغل إضافي':'💪','هدية':'🎁'
+};
+const icon = c => ICONS[c] || (settings.gender==='m' ? '🔹' : '🌷');
+
+/* ---------- Color themes: h = main hue, h2 = second hue, s = how colorful (1 = normal) ---------- */
+const THEMES = {
+  blossom:{h:340,h2:265,s:1,rose:1,   e:'🌸', n:{ar:'وردي',   en:'Blossom', fr:'Rose'}},
+  lavender:{h:270,h2:320,s:1,rose:1,  e:'💜', n:{ar:'موف',    en:'Lavender',fr:'Lavande'}},
+  peach:{h:18,h2:340,s:1,rose:1,      e:'🍑', n:{ar:'خوخي',   en:'Peach',   fr:'Pêche'}},
+  berry:{h:322,h2:285,s:.9,rose:1,    e:'🍓', n:{ar:'توتي',   en:'Berry',   fr:'Baie'}},
+  lemon:{h:46,h2:25,s:1,       e:'🍋', n:{ar:'ليموني', en:'Lemon',   fr:'Citron'}},
+  mint:{h:162,h2:195,s:.85,    e:'🍃', n:{ar:'نعناعي', en:'Mint',    fr:'Menthe'}},
+  ocean:{h:205,h2:175,s:.9,    e:'🌊', n:{ar:'بحري',   en:'Ocean',   fr:'Océan'}},
+  sky:{h:195,h2:225,s:.9,      e:'☁️', n:{ar:'سماوي',  en:'Sky',     fr:'Ciel'}},
+  navy:{h:228,h2:255,s:.75,    e:'🌌', n:{ar:'كحلي',   en:'Navy',    fr:'Marine'}},
+  forest:{h:145,h2:90,s:.65,   e:'🌲', n:{ar:'أخضر',   en:'Forest',  fr:'Forêt'}},
+  sunset:{h:12,h2:35,s:.9,     e:'🔥', n:{ar:'برتقالي',en:'Sunset',  fr:'Coucher'}},
+  mocha:{h:28,h2:40,s:.45,     e:'☕', n:{ar:'بنّي',    en:'Mocha',   fr:'Moka'}},
+  slate:{h:215,h2:215,s:.25,   e:'🩶', n:{ar:'رمادي',  en:'Slate',   fr:'Ardoise'}},
+  ruby:{h:352,h2:15,s:.85,     e:'❤️', n:{ar:'أحمر',   en:'Ruby',    fr:'Rubis'}},
+  grape:{h:285,h2:240,s:.7,    e:'🍇', n:{ar:'عنبي',   en:'Grape',   fr:'Raisin'}},
+  sand:{h:40,h2:160,s:.4,      e:'🏖️', n:{ar:'رملي',   en:'Sand',    fr:'Sable'}}
+};
+const hsl = (h,s,l)=> `hsl(${h} ${Math.round(s)}% ${l}%)`;
+function themeVars(t, dark){
+  const {h,h2} = t, S = x=> x*t.s;
+  const oh = t.rose ? 345 : 8;   // expense color: rose for pink themes, soft coral for the rest
+  const v = dark ? {
+    bg:hsl(h,S(12),11), card:hsl(h,S(12),16), ink:hsl(h,S(30),93), muted:hsl(h,S(10),62), line:hsl(h,S(10),23),
+    pink:hsl(h,S(50),70), 'pink-deep':hsl(h,S(55),66), 'pink-soft':hsl(h,S(25),21),
+    lav:hsl(h2,S(40),65), 'lav-soft':hsl(h2,S(20),21), acc2:hsl(h2,S(40),60), acc2d:hsl(h2,S(45),72),
+    head1:hsl(h,S(30),24), head2:hsl(h2,S(30),24), ph:hsl(h,S(10),30),
+    out:hsl(oh,68,72), 'out-soft':hsl(oh,25,20)
+  } : {
+    bg:hsl(h,S(60),98.5), card:'#ffffff', ink:hsl(h,S(15),32), muted:hsl(h,S(12),62), line:hsl(h,S(50),94),
+    pink:hsl(h,S(75),83), 'pink-deep':hsl(h,S(60),70), 'pink-soft':hsl(h,S(80),96),
+    lav:hsl(h2,S(65),87), 'lav-soft':hsl(h2,S(70),96), acc2:hsl(h2,S(60),75), acc2d:hsl(h2,S(40),55),
+    head1:hsl(h,S(85),90), head2:hsl(h2,S(75),92), ph:hsl(h,S(40),88),
+    out:hsl(oh,68,72), 'out-soft':hsl(oh,85,96)
+  };
+  // print is always very light
+  Object.assign(v, {
+    'p-head1':hsl(h,S(90),97), 'p-head2':hsl(h2,S(90),97), 'p-line':hsl(h,S(60),93), 'p-th':hsl(h,S(90),96.5),
+    'p-thc':hsl(h,S(40),52), 'p-even':hsl(h,S(80),99), 'p-left-bg':hsl(h2,S(80),98), 'p-left':hsl(h2,S(45),62),
+    'p-out-bg':hsl(oh,90,98), 'p-out':hsl(oh,65,70)
+  });
+  return v;
+}
+const NEW_CAT = '__new__';
+
+let settings = loadSettings();
+let T = buildT();
+// Picks the language, then the boy/girl wording
+function buildT(){
+  const base = LANGS[settings.lang] || LANGS.ar;
+  const t = Object.assign({}, base);
+  if(settings.gender==='m'){
+    Object.assign(t, base.m || {});
+    const swap = x=> x.replace(/💗/g,'💙').replace(/🌷/g,'🌿');
+    for(const k in t){
+      const v = t[k];
+      if(typeof v==='string') t[k] = swap(v);
+      else if(typeof v==='function') t[k] = (...a)=> swap(v(...a));
+    }
+  }
+  return t;
+}
+const catName = c => (settings.lang!=='ar' && CAT_NAMES[c] && CAT_NAMES[c][settings.lang]) || c;
+
+let data = load();
+let view = new Date(); view.setDate(1);
+let filter = 'all';
+let editingId = null;
+let form = { type:'out', cur:'USD', cat:null, amt:'' };
+let pending = [];   // entries waiting to be saved together
+
+function load(){
+  try{
+    const d = JSON.parse(localStorage.getItem(KEY));
+    if(d && Array.isArray(d.items)) { d.cats = d.cats || structuredClone(DEFAULT_CATS); return d; }
+  }catch(e){}
+  return { items:[], cats:structuredClone(DEFAULT_CATS), lastCur:'USD' };
+}
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(data)); }
+  catch(e){ toast(T.tSaveFail); }
+}
+function loadSettings(){
+  const def = {lang:'ar', theme:'auto', gender:'f', color:'blossom'};
+  try{ return Object.assign(def, JSON.parse(localStorage.getItem(SETTINGS_KEY))); }
+  catch(e){ return def; }
+}
+function saveSettings(){ try{ localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); }catch(e){} }
+
+const $ = id => document.getElementById(id);
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.style.display='block'; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display='none',2000); }
+function fmt(n, cur){
+  const v = cur==='LBP' ? Math.round(n).toLocaleString('en-US') : n.toLocaleString('en-US',{maximumFractionDigits:2});
+  return cur==='LBP' ? v+' '+T.lbpSym : '$'+v;
+}
+function ymKey(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); }
+function todayStr(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function dayStr(back){ const d=new Date(); d.setDate(d.getDate()-back); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function markDate(){
+  const v = $('fDate').value;
+  document.querySelectorAll('.date-row button').forEach(b=>b.classList.toggle('on', v===dayStr(+b.dataset.d)));
+  $('fDate').classList.toggle('past', !!v && v!==dayStr(0) && v!==dayStr(1));
+}
+function esc(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function sum(list, type){ return list.filter(i=>i.type===type).reduce((s,i)=>s+i.amount,0); }
+
+/* ---------- Language & theme ---------- */
+const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+function applyTheme(){
+  const dark = settings.theme==='dark' || (settings.theme==='auto' && darkQuery.matches);
+  document.documentElement.classList.toggle('dark', dark);
+  const vars = themeVars(THEMES[settings.color] || THEMES.blossom, dark);
+  for(const k in vars) document.documentElement.style.setProperty('--'+k, vars[k]);
+  $('themeColor').setAttribute('content', vars.head1);
+  renderSwatches();
+  $('themeQuick').textContent = dark ? '☀️' : '🌙';
+  document.querySelectorAll('#themeSeg button').forEach(b=>b.classList.toggle('on', b.dataset.m===settings.theme));
+}
+darkQuery.addEventListener && darkQuery.addEventListener('change', applyTheme);
+
+function applyLang(){
+  T = buildT();
+  document.documentElement.lang = settings.lang;
+  document.documentElement.dir = T.dir;
+  document.title = T.title;
+  document.querySelectorAll('[data-t]').forEach(el=>{ const v=T[el.dataset.t]; if(typeof v==='string') el.textContent=v; });
+  document.querySelectorAll('[data-ph]').forEach(el=> el.placeholder = T[el.dataset.ph]);
+  document.querySelectorAll('#langSeg button').forEach(b=>b.classList.toggle('on', b.dataset.l===settings.lang));
+  document.querySelectorAll('#genderSeg button').forEach(b=>b.classList.toggle('on', b.dataset.g===settings.gender));
+  renderSwatches();
+  // month arrows: "previous" points toward the start of the reading direction
+  $('prevM').textContent = T.dir==='rtl' ? '›' : '‹';
+  $('nextM').textContent = T.dir==='rtl' ? '‹' : '›';
+  render();
+}
+document.querySelectorAll('#langSeg button').forEach(b=>b.onclick=()=>{ settings.lang=b.dataset.l; saveSettings(); applyLang(); applyTheme(); });
+document.querySelectorAll('#themeSeg button').forEach(b=>b.onclick=()=>{ settings.theme=b.dataset.m; saveSettings(); applyTheme(); });
+function renderSwatches(){
+  $('swatches').innerHTML = Object.entries(THEMES).map(([id,t])=>{
+    const v = themeVars(t,false);
+    return `<button class="sw ${id===settings.color?'on':''}" data-id="${id}"><i style="background:linear-gradient(135deg,${v.pink},${v.acc2})"></i>${t.e} ${t.n[settings.lang]||t.n.en}</button>`;
+  }).join('');
+}
+$('swatches').onclick = e=>{ const b=e.target.closest('.sw'); if(!b) return; settings.color=b.dataset.id; saveSettings(); applyTheme(); };
+document.querySelectorAll('#genderSeg button').forEach(b=>b.onclick=()=>{
+  settings.gender = b.dataset.g;
+  settings.color = b.dataset.g==='m' ? 'ocean' : 'blossom';   // a starting color; any color can be picked after
+  saveSettings(); applyLang(); applyTheme();
+});
+$('setBtn').onclick = ()=> $('setBg').classList.add('show');
+$('setClose').onclick = ()=> $('setBg').classList.remove('show');
+$('setBg').onclick = e=>{ if(e.target===$('setBg')) $('setBg').classList.remove('show'); };
+$('themeQuick').onclick = ()=>{
+  const nowDark = document.documentElement.classList.contains('dark');
+  settings.theme = nowDark ? 'light' : 'dark'; saveSettings(); applyTheme();
+};
+
+/* ---------- Main screen ---------- */
+// What was left from all the months before the one on screen
+function carryOver(cur){
+  const start = ymKey(view)+'-01';
+  return data.items.filter(i=>i.cur===cur && i.date<start).reduce((s,i)=> s + (i.type==='in'?i.amount:-i.amount), 0);
+}
+const signed = (n,cur)=> (n<0?'-':'')+fmt(Math.abs(n),cur);
+function monthItems(){
+  const k = ymKey(view);
+  return data.items.filter(i=>i.date.startsWith(k)).sort((a,b)=> b.date.localeCompare(a.date) || b.created-a.created);
+}
+
+function render(){
+  $('monthLabel').textContent = T.months[view.getMonth()]+' '+view.getFullYear();
+  const items = monthItems();
+
+  // Balance (USD main, LBP small underneath if used)
+  const usd = items.filter(i=>i.cur==='USD');
+  const carry = carryOver('USD');
+  const inc = sum(usd,'in'), exp = sum(usd,'out'), bal = carry+inc-exp;
+  let b = `<small>${T.left}</small>
+    <div class="big" style="color:${bal<0?'var(--out)':'var(--ink)'}">${signed(bal,'USD')}</div>
+    <div class="pills">
+      ${carry?`<div class="pill carry"><small>${T.carry}</small><b>${signed(carry,'USD')}</b></div>`:''}
+      <div class="pill in"><small>${T.in}</small><b>${fmt(inc,'USD')}</b></div>
+      <div class="pill out"><small>${T.out}</small><b>${fmt(exp,'USD')}</b></div>
+    </div>`;
+  const lbp = items.filter(i=>i.cur==='LBP');
+  const lcarry = carryOver('LBP');
+  if(lbp.length || lcarry){
+    const li=sum(lbp,'in'), lo=sum(lbp,'out'), lb=lcarry+li-lo;
+    b += `<div class="lbp"><span>${T.inLbp}</span>${lcarry?`<span>${T.carry} <b>${signed(lcarry,'LBP')}</b></span>`:''}<span>${T.in} <b>${fmt(li,'LBP')}</b></span><span>${T.out} <b>${fmt(lo,'LBP')}</b></span><span>${T.remain} <b>${signed(lb,'LBP')}</b></span></div>`;
+  }
+  $('balance').innerHTML = b;
+
+  // Category breakdown
+  let ch='';
+  ['USD','LBP'].forEach(cur=>{
+    const exps = items.filter(i=>i.type==='out' && i.cur===cur);
+    if(!exps.length) return;
+    const by = {};
+    exps.forEach(i=> by[i.cat]=(by[i.cat]||0)+i.amount);
+    const total = exps.reduce((s,i)=>s+i.amount,0);
+    const max = Math.max(...Object.values(by));
+    Object.entries(by).sort((a,b)=>b[1]-a[1]).forEach(([c,v])=>{
+      ch += `<div class="cat-row"><div class="cat-ico">${icon(c)}</div><div class="cat-mid">
+        <div class="cat-top"><span>${esc(catName(c))}</span><span><span class="ltr">${Math.round(v/total*100)}%</span> · <span class="ltr">${fmt(v,cur)}</span></span></div>
+        <div class="bar"><i style="width:${Math.round(v/max*100)}%"></i></div></div></div>`;
+    });
+  });
+  $('cats').innerHTML = ch || `<div class="empty">${T.noSpend}</div>`;
+
+  // List
+  const shown = items.filter(i=> filter==='all' || i.type===filter);
+  $('list').innerHTML = shown.length ? shown.map(i=>{
+    const d = new Date(i.date+'T00:00');
+    return `<div class="item" data-id="${i.id}">
+      <div class="cat-ico" style="background:${i.type==='in'?'var(--in-soft)':'var(--pink-soft)'}">${icon(i.cat)}</div>
+      <div class="info"><b>${esc(catName(i.cat))}</b><small>${d.getDate()} ${T.months[d.getMonth()]}${i.note?' · '+esc(i.note):''}</small></div>
+      <span class="amt ${i.type}">${i.type==='in'?'+':'-'}${fmt(i.amount,i.cur)}</span>
+    </div>`;
+  }).join('') : `<div class="empty">${T.emptyList}</div>`;
+
+  if($('sheetBg').classList.contains('show')){ showAmount(); renderChips(); renderPending(); setTitle(); }
+}
+
+/* ---------- Entry sheet ---------- */
+function showAmount(){
+  const el = $('amtShow');
+  if(!form.amt){ el.textContent = form.cur==='USD' ? '$0' : '0 '+T.lbpSym; el.classList.add('ph'); return; }
+  el.classList.remove('ph');
+  const [a,dec] = form.amt.split('.');
+  let s = Number(a||0).toLocaleString('en-US') + (dec!==undefined ? '.'+dec : '');
+  el.textContent = form.cur==='USD' ? '$'+s : s+' '+T.lbpSym;
+}
+function renderChips(){
+  const list = data.cats[form.type];
+  if(form.cat && !list.includes(form.cat) && form.cat!==NEW_CAT) list.splice(list.length-1,0,form.cat);
+  $('chips').innerHTML = list.map(c=>
+    `<button class="chip ${c===form.cat?'on':''}" data-c="${esc(c)}"><span>${icon(c)}</span>${esc(catName(c))}</button>`
+  ).join('') + `<button class="chip ${form.cat===NEW_CAT?'on':''}" data-c="${NEW_CAT}"><span>➕</span>${T.newChip}</button>`;
+  $('newCat').classList.toggle('show', form.cat===NEW_CAT);
+}
+function setType(t){
+  form.type = t;
+  if(!data.cats[t].includes(form.cat)) form.cat = null;
+  document.querySelectorAll('#typeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.type===t));
+  renderChips();
+}
+function setCur(c){
+  form.cur = c;
+  document.querySelectorAll('#curSeg button').forEach(b=>b.classList.toggle('on',b.dataset.c===c));
+  showAmount();
+}
+let sheetMode = 'out';
+function setTitle(){ $('sheetTitle').textContent = editingId ? T.edit : (sheetMode==='in' ? T.newIn : T.newOut); }
+function openSheet(item, type){
+  editingId = item ? item.id : null;
+  sheetMode = type; setTitle();
+  $('delBtn').style.display = item ? 'block' : 'none';
+  form.amt = item ? String(item.amount) : '';
+  form.cat = item ? item.cat : null;
+  setType(item ? item.type : type);
+  setCur(item ? item.cur : (data.lastCur||'USD'));
+  $('fNote').value = item ? (item.note||'') : '';
+  $('newCatName').value = '';
+  const thisMonth = ymKey(view)===ymKey(new Date());
+  $('fDate').value = item ? item.date : (thisMonth ? todayStr() : ymKey(view)+'-01');
+  markDate();
+  pending = [];
+  $('moreBtn').style.display = item ? 'none' : 'block';
+  renderPending();
+  $('sheetBg').classList.add('show');
+}
+function closeSheet(force){
+  if(force!==true && pending.length && !confirm(T.cClose(pending.length))) return;
+  pending = [];
+  $('sheetBg').classList.remove('show');
+}
+
+/* ---------- Several entries at once ---------- */
+function formIsEmpty(){ return !form.amt && (!form.cat || form.cat===NEW_CAT) && !$('fNote').value.trim(); }
+function readForm(){
+  const amount = parseFloat(form.amt);
+  if(!(amount>0)) { toast(T.tAmount); return null; }
+  let cat = form.cat;
+  if(cat===NEW_CAT){
+    cat = $('newCatName').value.trim();
+    if(!cat){ toast(T.tCatName); return null; }
+    if(!data.cats[form.type].includes(cat)) data.cats[form.type].splice(data.cats[form.type].length-1,0,cat);
+  }
+  if(!cat){ toast(T.tPickCat); return null; }
+  const date = $('fDate').value || todayStr();
+  return { type:form.type, amount, cur:form.cur, cat, note:$('fNote').value.trim(), date };
+}
+function clearForm(){
+  form.amt = ''; form.cat = null;
+  $('fNote').value = ''; $('newCatName').value = '';
+  showAmount(); renderChips();
+}
+function renderPending(){
+  const box = $('pending');
+  box.classList.toggle('show', pending.length>0);
+  box.innerHTML = `<h4>${T.ready(pending.length)}</h4>` + pending.map((r,i)=>
+    `<div class="p-row"><span>${icon(r.cat)}</span>
+      <span class="p-name">${esc(catName(r.cat))}${r.note?' <small>· '+esc(r.note)+'</small>':''}${r.date!==todayStr()?' <span class="p-date">· 📅 '+new Date(r.date+'T00:00').getDate()+' '+T.months[new Date(r.date+'T00:00').getMonth()]+'</span>':''}</span>
+      <b class="${r.type}">${r.type==='in'?'+':'-'}${fmt(r.amount,r.cur)}</b>
+      <button data-i="${i}">✕</button></div>`).join('');
+  $('saveBtn').textContent = pending.length ? T.saveAll(pending.length) : T.save;
+}
+$('pending').onclick = e=>{
+  const b = e.target.closest('button[data-i]'); if(!b) return;
+  pending.splice(+b.dataset.i,1); renderPending();
+};
+$('moreBtn').onclick = ()=>{
+  const rec = readForm(); if(!rec) return;
+  pending.push(rec);
+  data.lastCur = form.cur;
+  clearForm(); renderPending();
+  toast(T.tAdded);
+};
+
+function press(k){
+  if(k==='back'){ form.amt = form.amt.slice(0,-1); }
+  else if(k==='.'){ if(form.cur==='USD' && !form.amt.includes('.')) form.amt = (form.amt||'0')+'.'; }
+  else {
+    if(form.amt.includes('.') && form.amt.split('.')[1].length>=2) return;
+    if(form.amt.replace('.','').length>=12) return;
+    form.amt = (form.amt==='0' ? '' : form.amt) + k;
+  }
+  showAmount();
+}
+document.querySelectorAll('.date-row button').forEach(b=>b.onclick=()=>{ $('fDate').value = dayStr(+b.dataset.d); markDate(); });
+$('fDate').onchange = markDate;
+$('pad').onclick = e=>{ const b=e.target.closest('button'); if(b) press(b.dataset.k || b.textContent); };
+// Keyboard typing works too (useful on computer)
+document.addEventListener('keydown', e=>{
+  if(!$('sheetBg').classList.contains('show') || e.target.tagName==='INPUT') return;
+  if(/^[0-9]$/.test(e.key)) press(e.key);
+  else if(e.key==='.') press('.');
+  else if(e.key==='Backspace') press('back');
+  else if(e.key==='Enter') $('saveBtn').click();
+  else if(e.key==='+') $('moreBtn').click();
+  else if(e.key==='Escape') closeSheet();
+});
+
+$('chips').onclick = e=>{
+  const b=e.target.closest('.chip'); if(!b) return;
+  form.cat = b.dataset.c; renderChips();
+  if(form.cat===NEW_CAT) $('newCatName').focus();
+};
+
+$('saveBtn').onclick = ()=>{
+  let recs = [];
+  if(editingId){
+    const rec = readForm(); if(!rec) return;
+    Object.assign(data.items.find(i=>i.id===editingId), rec);
+    recs = [rec];
+  } else {
+    // Whatever is still typed in the form gets saved too
+    if(!(pending.length && formIsEmpty())){
+      const rec = readForm(); if(!rec) return;
+      pending.push(rec);
+    }
+    recs = pending;
+    const now = Date.now();
+    recs.forEach((r,n)=> data.items.push({ id:(now+n).toString(36)+Math.random().toString(36).slice(2,6), created:now+n, ...r }));
+  }
+  data.lastCur = form.cur;
+  save();
+  const last = recs[recs.length-1];
+  const d = new Date(last.date+'T00:00'); view = new Date(d.getFullYear(), d.getMonth(), 1);
+  const n = recs.length;
+  closeSheet(true); render(); toast(n>1 ? T.tSavedN(n) : T.tSaved);
+};
+$('delBtn').onclick = ()=>{
+  if(!editingId || !confirm(T.cDel)) return;
+  data.items = data.items.filter(i=>i.id!==editingId);
+  save(); closeSheet(true); render(); toast(T.tDeleted);
+};
+$('closeBtn').onclick = closeSheet;
+$('sheetBg').onclick = e=>{ if(e.target===$('sheetBg')) closeSheet(); };
+$('addOut').onclick = ()=>openSheet(null,'out');
+$('addIn').onclick = ()=>openSheet(null,'in');
+document.querySelectorAll('#typeSeg button').forEach(b=>b.onclick=()=>setType(b.dataset.type));
+document.querySelectorAll('#curSeg button').forEach(b=>b.onclick=()=>setCur(b.dataset.c));
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+  filter=b.dataset.f; document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b)); render();
+});
+$('list').onclick = e=>{ const it=e.target.closest('.item'); if(it){ const item=data.items.find(i=>i.id===it.dataset.id); openSheet(item, item.type); } };
+$('prevM').onclick = ()=>{ view = new Date(view.getFullYear(), view.getMonth()-1, 1); render(); };
+$('nextM').onclick = ()=>{ view = new Date(view.getFullYear(), view.getMonth()+1, 1); render(); };
+
+/* ---------- Print the month on A4 ---------- */
+function buildPrint(){
+  const items = monthItems().slice().reverse();   // oldest first on paper
+  const usd = items.filter(i=>i.cur==='USD'), lbp = items.filter(i=>i.cur==='LBP');
+  const carry = carryOver('USD'), lcarry = carryOver('LBP');
+  const inc = sum(usd,'in'), exp = sum(usd,'out'), bal = carry+inc-exp;
+  const now = new Date();
+  let h = `<div class="pr-head"><div>
+      <h1>${T.title}</h1>
+      <div class="m">${T.pReport} · ${T.months[view.getMonth()]} ${view.getFullYear()}</div>
+      <small>${T.pPrinted} ${now.getDate()} ${T.months[now.getMonth()]} ${now.getFullYear()}</small>
+    </div><div class="pr-flower">${(THEMES[settings.color]||THEMES.blossom).e}</div></div>
+    <div class="pr-sum">
+      ${carry?`<div class="pr-box carry"><small>${T.carry}</small><b>${signed(carry,'USD')}</b></div>`:''}
+      <div class="pr-box in"><small>${T.in}</small><b>${fmt(inc,'USD')}</b></div>
+      <div class="pr-box out"><small>${T.out}</small><b>${fmt(exp,'USD')}</b></div>
+      <div class="pr-box left"><small>${T.remain}</small><b>${signed(bal,'USD')}</b></div>
+    </div>`;
+  if(lbp.length || lcarry){
+    const li=sum(lbp,'in'), lo=sum(lbp,'out'), lb=lcarry+li-lo;
+    h += `<div class="pr-lbp">${T.inLbp} &nbsp; ${lcarry?`${T.carry} <b>${signed(lcarry,'LBP')}</b> &nbsp;·&nbsp; `:''}${T.in} <b>${fmt(li,'LBP')}</b> &nbsp;·&nbsp; ${T.out} <b>${fmt(lo,'LBP')}</b> &nbsp;·&nbsp; ${T.remain} <b>${signed(lb,'LBP')}</b></div>`;
+  }
+  // table
+  h += `<div class="pr-title">${T.pDetails}</div>
+    <table class="pr"><thead><tr><th>${T.pDate}</th><th>${T.pType}</th><th>${T.pCat}</th><th>${T.pNote}</th><th style="text-align:end">${T.pAmount}</th></tr></thead><tbody>`;
+  items.forEach(i=>{
+    const d = new Date(i.date+'T00:00');
+    h += `<tr><td>${d.getDate()} ${T.months[d.getMonth()]}</td>
+      <td>${i.type==='in'?T.typeIn:T.typeOut}</td>
+      <td>${icon(i.cat)} ${esc(catName(i.cat))}</td>
+      <td>${esc(i.note||'')}</td>
+      <td class="amt ${i.type}">${i.type==='in'?'+':'-'}${fmt(i.amount,i.cur)}</td></tr>`;
+  });
+  h += `</tbody></table><div class="pr-foot">${T.pFoot}</div>`;
+  $('printArea').innerHTML = h;
+}
+$('printBtn').onclick = ()=>{
+  if(!monthItems().length){ toast(T.pNothing); return; }
+  buildPrint();
+  setTimeout(()=>window.print(), 50);
+};
+
+/* ---------- Backup ---------- */
+$('exportBtn').onclick = ()=>{
+  const blob = new Blob([JSON.stringify(data,null,1)],{type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'masari-backup-'+todayStr()+'.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  toast(T.tExported);
+};
+$('importFile').onchange = e=>{
+  const f = e.target.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = ()=>{
+    try{
+      const d = JSON.parse(r.result);
+      if(!Array.isArray(d.items)) throw 0;
+      if(!confirm(T.cImport)) return;
+      d.cats = d.cats || structuredClone(DEFAULT_CATS);
+      data = d; save(); render(); toast(T.tImported);
+    }catch(err){ toast(T.tBadFile); }
+  };
+  r.readAsText(f); e.target.value='';
+};
+
+applyTheme();
+applyLang();
+
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+  window.addEventListener('load', ()=> navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
