@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" class="locked">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -200,6 +200,23 @@
   table.pr td.amt.in{color:#5cbf9a} table.pr td.amt.out{color:var(--p-out)}
   .pr-foot{text-align:center;color:#c4aebb;font-size:11px;margin-top:18px}
 
+  /* ---------- Lock screen (activation) ---------- */
+  #lock{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:24px;
+        background:linear-gradient(160deg,var(--head1),var(--head2))}
+  html.locked #lock{display:flex}
+  html.locked body{overflow:hidden}
+  .lock-card{background:var(--card);border-radius:28px;padding:24px 20px;width:100%;max-width:380px;text-align:center;box-shadow:0 10px 30px var(--shadow)}
+  .lock-card img{width:72px;height:72px;border-radius:18px}
+  .lock-card h2{margin:12px 0 6px;font-size:20px}
+  .lock-card p{margin:0 0 16px;color:var(--muted);font-size:14px;line-height:1.6}
+  .lock-card small{display:block;color:var(--muted);font-size:12px}
+  .dev-id{font-size:28px;font-weight:700;letter-spacing:3px;direction:ltr;margin:4px 0 12px;font-family:ui-monospace,Menlo,Consolas,monospace}
+  .lock-btns{display:flex;gap:8px;margin-bottom:16px}
+  .lock-btns button,.lock-btns a{flex:1;border:0;border-radius:14px;padding:11px 6px;font-size:14px;background:var(--bg);color:var(--ink);text-decoration:none;font-weight:600}
+  .lock-btns a{background:#dff5e9;color:#2f8f5f}
+  #licInput{width:100%;min-height:70px;border:0;border-radius:14px;padding:10px;background:var(--bg);color:var(--ink);font-size:13px;direction:ltr;resize:none;font-family:ui-monospace,Menlo,Consolas,monospace}
+  #licBtn{width:100%;border:0;border-radius:16px;padding:14px;margin-top:10px;font-size:16px;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--pink-deep),var(--acc2))}
+
   .toast{position:fixed;top:calc(16px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:var(--card);color:var(--ink);
          padding:10px 20px;border-radius:20px;font-size:14px;display:none;z-index:20;box-shadow:0 6px 20px var(--shadow)}
 </style>
@@ -343,6 +360,23 @@
 
 <div id="printArea"></div>
 
+<!-- Lock screen: the app opens only after the activation code for this phone is entered -->
+<div id="lock">
+  <div class="lock-card">
+    <img src="icon-192.png" alt="">
+    <h2 data-t="lockTitle"></h2>
+    <p data-t="lockMsg"></p>
+    <small data-t="yourId"></small>
+    <div class="dev-id" id="devId"></div>
+    <div class="lock-btns">
+      <button id="copyId" data-t="copy"></button>
+      <a id="waId" target="_blank" rel="noopener" data-t="sendWa"></a>
+    </div>
+    <textarea id="licInput" data-ph="keyPh"></textarea>
+    <button id="licBtn" data-t="activate"></button>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -371,7 +405,11 @@ const LANGS = {
     who:'مين عم يستعمل التطبيق؟', girl:'👧 بنت', boy:'👦 شب', colors:'الألوان 🎨',
     m:{ hello:'أهلا فيك 👋', noSpend:'بعد ما صرفت شي هالشهر ✨', more:'＋ زيد كمان',
         tAmount:'اكتب المبلغ 🙂', tCatName:'اكتب اسم النوع', tPickCat:'اختار النوع 🙂', tAdded:'انزاد ✓ دخّل يلي بعدو',
-        tSaveFail:'ما قدرت إحفظ! جرّب تاخد نسخة احتياطية', cClose:n=>`في ${n} شغلات بعد ما انحفظو. بدك تسكّر بلا حفظ؟` },
+        tSaveFail:'ما قدرت إحفظ! جرّب تاخد نسخة احتياطية', cClose:n=>`في ${n} شغلات بعد ما انحفظو. بدك تسكّر بلا حفظ؟`,
+        lockMsg:'ابعت هالرقم لصاحبة التطبيق، وهي بتبعتلك كود التفعيل.', sendWa:'💬 ابعت عالواتساب', keyPh:'الصق كود التفعيل هون' },
+    lockTitle:'التطبيق بدّو تفعيل 🔒', lockMsg:'ابعتي هالرقم لصاحبة التطبيق، وهي بتبعتلك كود التفعيل.', yourId:'رقم الجهاز تبعك',
+    copy:'📋 نسخ', copied:'انتسخ ✓', sendWa:'💬 ابعتي عالواتساب', keyPh:'الصقي كود التفعيل هون', activate:'تفعيل ✨',
+    badKey:'الكود مش صحيح لهالتلفون', activated:'تفعّل التطبيق 🎉', waMsg:'بدي كود تفعيل لتطبيق مصاريفي. رقم جهازي: ',
     dateLbl:'📅 إيمتى؟', today:'اليوم', yesterday:'مبارح',
     pReport:'كشف مصاريفي', pPrinted:'انطبع بتاريخ', pDate:'التاريخ', pType:'النوع', pCat:'الفئة', pNote:'ملاحظة', pAmount:'المبلغ',
     pDetails:'كل التفاصيل 📝', pFoot:'معمول بحب 💗', pNothing:'ما في شي مسجّل بهالشهر لينطبع'
@@ -396,6 +434,9 @@ const LANGS = {
     carry:'From last month',
     who:'Who uses the app?', girl:'👧 Girl', boy:'👦 Boy', colors:'Colors 🎨',
     m:{ hello:'Hi there 👋' },
+    lockTitle:'Activation needed 🔒', lockMsg:'Send this code to the app owner to get your activation code.', yourId:'Your device code',
+    copy:'📋 Copy', copied:'Copied ✓', sendWa:'💬 Send on WhatsApp', keyPh:'Paste the activation code here', activate:'Activate ✨',
+    badKey:'This code is not valid for this phone', activated:'App activated 🎉', waMsg:'I need an activation code for the Masari app. My device code: ',
     dateLbl:'📅 When?', today:'Today', yesterday:'Yesterday',
     pReport:'Monthly statement', pPrinted:'Printed on', pDate:'Date', pType:'Type', pCat:'Category', pNote:'Note', pAmount:'Amount',
     pDetails:'All details 📝', pFoot:'Made with love 💗', pNothing:'Nothing recorded this month to print'
@@ -420,6 +461,9 @@ const LANGS = {
     carry:'Du mois dernier',
     who:"Qui utilise l'appli ?", girl:'👧 Fille', boy:'👦 Garçon', colors:'Couleurs 🎨',
     m:{ hello:'Salut 👋', cDel:'Tu es sûr de vouloir supprimer ?', cImport:'Cela remplacera toutes les données par la sauvegarde. Tu es sûr ?' },
+    lockTitle:'Activation requise 🔒', lockMsg:"Envoie ce code à la propriétaire de l'appli pour recevoir ton code d'activation.", yourId:'Code de ton appareil',
+    copy:'📋 Copier', copied:'Copié ✓', sendWa:'💬 Envoyer sur WhatsApp', keyPh:"Colle le code d'activation ici", activate:'Activer ✨',
+    badKey:"Ce code n'est pas valide pour ce téléphone", activated:'Appli activée 🎉', waMsg:"J'ai besoin d'un code d'activation pour l'appli Masari. Mon code : ",
     dateLbl:'📅 Quand ?', today:"Aujourd'hui", yesterday:'Hier',
     pReport:'Relevé du mois', pPrinted:'Imprimé le', pDate:'Date', pType:'Type', pCat:'Catégorie', pNote:'Note', pAmount:'Montant',
     pDetails:'Tous les détails 📝', pFoot:'Fait avec amour 💗', pNothing:'Rien à imprimer pour ce mois'
@@ -970,8 +1014,66 @@ $('importFile').onchange = e=>{
   r.readAsText(f); e.target.value='';
 };
 
+/* ---------- Activation (one code per phone) ----------
+   Each phone gets its own random device code. The activation code is a digital signature of that
+   device code, made with a private key that only the owner has (in her separate "Masari Keys" page).
+   The app can check it with the public key below, but cannot make new codes. */
+const PUBLIC_KEY = {"kty":"EC","crv":"P-256","x":"aenGrwMKOSiF65u6Es1lpzUh-8XJ601qWnvcFGJUTiI","y":"dzUiEIDGMPn9j2joHy85bd-VBct1M4fvuHWh09aDP8o"};
+const DEV_KEY = 'masari-device', LIC_KEY = 'masari-license';
+function deviceId(){
+  let d = null;
+  try{ d = localStorage.getItem(DEV_KEY); }catch(e){}
+  if(!d){
+    const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    d = Array.from(crypto.getRandomValues(new Uint8Array(8)), x=> A[x%32]).join('');
+    try{ localStorage.setItem(DEV_KEY, d); }catch(e){}
+  }
+  return d;
+}
+const niceId = d=> d.slice(0,4)+'-'+d.slice(4);
+function fromB64url(s){
+  s = s.replace(/[^A-Za-z0-9_-]/g,'').replace(/-/g,'+').replace(/_/g,'/');
+  while(s.length % 4) s += '=';
+  return Uint8Array.from(atob(s), c=> c.charCodeAt(0));
+}
+async function licenseOk(code){
+  try{
+    const key = await crypto.subtle.importKey('jwk', PUBLIC_KEY, {name:'ECDSA', namedCurve:'P-256'}, false, ['verify']);
+    const sig = fromB64url(code);
+    if(sig.length !== 64) return false;
+    return await crypto.subtle.verify({name:'ECDSA', hash:'SHA-256'}, key, sig, new TextEncoder().encode('masari:'+deviceId()));
+  }catch(e){ return false; }
+}
+function showLock(){
+  const id = niceId(deviceId());
+  $('devId').textContent = id;
+  $('waId').href = 'https://wa.me/?text=' + encodeURIComponent(T.waMsg + id);
+  document.documentElement.classList.add('locked');
+}
+$('copyId').onclick = ()=>{
+  const id = niceId(deviceId());
+  (navigator.clipboard ? navigator.clipboard.writeText(id) : Promise.reject()).then(()=>toast(T.copied)).catch(()=>{
+    const r = document.createRange(); r.selectNodeContents($('devId'));
+    const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+  });
+};
+$('licBtn').onclick = async ()=>{
+  const code = $('licInput').value.trim();
+  if(code && await licenseOk(code)){
+    try{ localStorage.setItem(LIC_KEY, code); }catch(e){}
+    document.documentElement.classList.remove('locked');
+    toast(T.activated);
+  } else toast(T.badKey);
+};
+
 applyTheme();
 applyLang();
+(async ()=>{
+  let saved = null;
+  try{ saved = localStorage.getItem(LIC_KEY); }catch(e){}
+  if(saved && await licenseOk(saved)) document.documentElement.classList.remove('locked');
+  else showLock();
+})();
 
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
   window.addEventListener('load', ()=> navigator.serviceWorker.register('sw.js').catch(()=>{}));
