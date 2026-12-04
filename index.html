@@ -81,7 +81,7 @@
   .item .info{flex:1;min-width:0}
   .item .info b{display:block;font-size:15px;font-weight:600}
   .item .info small{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
-  .item .amt{font-weight:700;direction:ltr;font-size:15px}
+  .item .amt{font-weight:700;direction:ltr;font-size:15px;text-align:right;line-height:1.35}
   .amt.in{color:var(--in)} .amt.out{color:var(--out)}
   .empty{color:var(--muted);text-align:center;padding:18px 0;font-size:14px}
 
@@ -117,6 +117,13 @@
   .amount{text-align:center;padding:8px 0 4px}
   .amount .num{font-size:36px;font-weight:700;direction:ltr;unicode-bidi:isolate;min-height:44px}
   .amount .num.ph{color:var(--ph)}
+  .amt2{display:none;gap:8px;justify-content:center;margin:2px 0 4px}
+  .abox{flex:1;max-width:210px;background:var(--bg);border-radius:16px;padding:6px 8px 8px;border:2px solid transparent}
+  .abox small{display:block;font-size:11px;color:var(--muted)}
+  .abox span{display:block;font-size:20px;font-weight:700;direction:ltr;unicode-bidi:isolate;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pline{display:block;direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+  .abox span.ph{color:var(--ph)}
+  .abox.on{border-color:var(--pink);background:var(--pink-soft)}
   .cur{display:inline-flex;background:var(--bg);border-radius:14px;padding:3px;margin-top:4px}
   .cur button{border:0;background:transparent;padding:6px 16px;border-radius:11px;font-size:14px;color:var(--muted)}
   .cur button.on{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 2px 6px rgba(0,0,0,.06)}
@@ -154,7 +161,7 @@
   .p-row:last-child{border-bottom:0}
   .p-row .p-name{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .p-row .p-name small{color:var(--muted)}
-  .p-row b{direction:ltr;unicode-bidi:isolate}
+  .p-row b{direction:ltr;unicode-bidi:isolate;text-align:right}
   .p-row b.in{color:var(--in)} .p-row b.out{color:var(--out)}
   .p-row button{border:0;background:var(--card);width:26px;height:26px;border-radius:50%;font-size:12px;color:var(--muted);flex:none}
   .del{width:100%;border:0;background:transparent;color:var(--out);font-size:14px;padding:10px;margin-top:4px}
@@ -260,9 +267,14 @@
 
     <div class="amount">
       <div class="num" id="amtShow">0</div>
+      <div class="amt2" id="amt2">
+        <button class="abox" data-a="USD"><small data-t="usd"></small><span></span></button>
+        <button class="abox" data-a="LBP"><small data-t="lbp"></small><span></span></button>
+      </div>
       <div class="cur" id="curSeg">
         <button data-c="USD" data-t="usd"></button>
         <button data-c="LBP" data-t="lbp"></button>
+        <button data-c="BOTH" data-t="both"></button>
       </div>
     </div>
 
@@ -348,7 +360,7 @@ const LANGS = {
     backup:'نسخة احتياطية', exportBtn:'💾 حفظ نسخة', importBtn:'📂 استرجاع نسخة',
     addIn:'＋ مدخول', addOut:'－ مصروف', typeOut:'مصروف', typeIn:'مدخول',
     newOut:'مصروف جديد', newIn:'مدخول جديد', edit:'تعديل',
-    usd:'$ دولار', lbp:'ل.ل ليرة', newChip:'جديد', newCatPh:'اسم النوع الجديد', notePh:'📝 ملاحظة (اختياري)',
+    usd:'$ دولار', lbp:'ل.ل ليرة', both:'💵 الاتنين', newChip:'جديد', newCatPh:'اسم النوع الجديد', notePh:'📝 ملاحظة (اختياري)',
     more:'＋ زيدي كمان', save:'حفظ 💗', saveAll:n=>`حفظ الكل (${n}) 💗`, del:'🗑️ محي هيدا', ready:n=>`جاهزين للحفظ (${n})`,
     tAmount:'اكتبي المبلغ 🙂', tCatName:'اكتبي اسم النوع', tPickCat:'نقّي النوع 🙂', tAdded:'انزاد ✓ دخّلي يلي بعدو',
     tSaved:'انحفظ 💗', tSavedN:n=>`انحفظو ${n} 💗`, tDeleted:'انمحى', tExported:'انحفظت النسخة بالـ Downloads 💾',
@@ -374,7 +386,7 @@ const LANGS = {
     backup:'Backup', exportBtn:'💾 Save backup', importBtn:'📂 Restore backup',
     addIn:'＋ Income', addOut:'－ Expense', typeOut:'Expense', typeIn:'Income',
     newOut:'New expense', newIn:'New income', edit:'Edit',
-    usd:'$ Dollar', lbp:'LBP Lira', newChip:'New', newCatPh:'New category name', notePh:'📝 Note (optional)',
+    usd:'$ Dollar', lbp:'LBP Lira', both:'💵 Both', newChip:'New', newCatPh:'New category name', notePh:'📝 Note (optional)',
     more:'＋ Add another', save:'Save 💗', saveAll:n=>`Save all (${n}) 💗`, del:'🗑️ Delete this', ready:n=>`Ready to save (${n})`,
     tAmount:'Enter the amount 🙂', tCatName:'Type the category name', tPickCat:'Pick a category 🙂', tAdded:'Added ✓ enter the next one',
     tSaved:'Saved 💗', tSavedN:n=>`Saved ${n} 💗`, tDeleted:'Deleted', tExported:'Backup saved in Downloads 💾',
@@ -398,7 +410,7 @@ const LANGS = {
     backup:'Sauvegarde', exportBtn:'💾 Sauvegarder', importBtn:'📂 Restaurer',
     addIn:'＋ Revenu', addOut:'－ Dépense', typeOut:'Dépense', typeIn:'Revenu',
     newOut:'Nouvelle dépense', newIn:'Nouveau revenu', edit:'Modifier',
-    usd:'$ Dollar', lbp:'LBP Livre', newChip:'Nouveau', newCatPh:'Nom de la catégorie', notePh:'📝 Note (facultatif)',
+    usd:'$ Dollar', lbp:'LBP Livre', both:'💵 Les deux', newChip:'Nouveau', newCatPh:'Nom de la catégorie', notePh:'📝 Note (facultatif)',
     more:'＋ Ajouter encore', save:'Enregistrer 💗', saveAll:n=>`Tout enregistrer (${n}) 💗`, del:'🗑️ Supprimer', ready:n=>`Prêts à enregistrer (${n})`,
     tAmount:'Saisis le montant 🙂', tCatName:'Écris le nom de la catégorie', tPickCat:'Choisis une catégorie 🙂', tAdded:'Ajouté ✓ saisis le suivant',
     tSaved:'Enregistré 💗', tSavedN:n=>`${n} enregistrés 💗`, tDeleted:'Supprimé', tExported:'Sauvegarde dans Téléchargements 💾',
@@ -505,7 +517,8 @@ let data = load();
 let view = new Date(); view.setDate(1);
 let filter = 'all';
 let editingId = null;
-let form = { type:'out', cur:'USD', cat:null, amt:'' };
+// cur: 'USD', 'LBP' or 'BOTH' (part in dollars and part in lira). active = which box the keypad types into
+let form = { type:'out', cur:'USD', cat:null, amts:{USD:'',LBP:''}, active:'USD' };
 let pending = [];   // entries waiting to be saved together
 
 function load(){
@@ -601,6 +614,26 @@ function carryOver(cur){
   return data.items.filter(i=>i.cur===cur && i.date<start).reduce((s,i)=> s + (i.type==='in'?i.amount:-i.amount), 0);
 }
 const signed = (n,cur)=> (n<0?'-':'')+fmt(Math.abs(n),cur);
+// Items paid partly in $ and partly in lira are saved as two linked items (same "group").
+// These helpers show them back together as one line.
+function groupOf(id){
+  const it = data.items.find(i=>i.id===id);
+  return it && it.group ? data.items.filter(i=>i.group===it.group) : (it ? [it] : []);
+}
+function entriesOf(items){
+  const out = [], seen = {};
+  items.forEach(i=>{
+    const part = {cur:i.cur, amount:i.amount};
+    if(i.group && seen[i.group]){ seen[i.group].parts.push(part); return; }
+    const e = Object.assign({}, i, {parts:[part]});
+    if(i.group) seen[i.group] = e;
+    out.push(e);
+  });
+  out.forEach(e=> e.parts.sort((a,b)=> a.cur==='USD' ? -1 : 1));
+  return out;
+}
+// One line per currency, each kept left-to-right so the minus sign stays in front
+const partsText = (parts,type)=> parts.map(p=> `<span class="pline">${type==='in'?'+':'-'}${fmt(p.amount,p.cur)}</span>`).join('');
 function monthItems(){
   const k = ymKey(view);
   return data.items.filter(i=>i.date.startsWith(k)).sort((a,b)=> b.date.localeCompare(a.date) || b.created-a.created);
@@ -647,13 +680,13 @@ function render(){
   $('cats').innerHTML = ch || `<div class="empty">${T.noSpend}</div>`;
 
   // List
-  const shown = items.filter(i=> filter==='all' || i.type===filter);
+  const shown = entriesOf(items.filter(i=> filter==='all' || i.type===filter));
   $('list').innerHTML = shown.length ? shown.map(i=>{
     const d = new Date(i.date+'T00:00');
     return `<div class="item" data-id="${i.id}">
       <div class="cat-ico" style="background:${i.type==='in'?'var(--in-soft)':'var(--pink-soft)'}">${icon(i.cat)}</div>
       <div class="info"><b>${esc(catName(i.cat))}</b><small>${d.getDate()} ${T.months[d.getMonth()]}${i.note?' · '+esc(i.note):''}</small></div>
-      <span class="amt ${i.type}">${i.type==='in'?'+':'-'}${fmt(i.amount,i.cur)}</span>
+      <span class="amt ${i.type}">${partsText(i.parts,i.type)}</span>
     </div>`;
   }).join('') : `<div class="empty">${T.emptyList}</div>`;
 
@@ -661,13 +694,28 @@ function render(){
 }
 
 /* ---------- Entry sheet ---------- */
+function typed(str, cur){
+  if(!str) return cur==='USD' ? '$0' : '0 '+T.lbpSym;
+  const [a,dec] = str.split('.');
+  const s = Number(a||0).toLocaleString('en-US') + (dec!==undefined ? '.'+dec : '');
+  return cur==='USD' ? '$'+s : s+' '+T.lbpSym;
+}
 function showAmount(){
-  const el = $('amtShow');
-  if(!form.amt){ el.textContent = form.cur==='USD' ? '$0' : '0 '+T.lbpSym; el.classList.add('ph'); return; }
-  el.classList.remove('ph');
-  const [a,dec] = form.amt.split('.');
-  let s = Number(a||0).toLocaleString('en-US') + (dec!==undefined ? '.'+dec : '');
-  el.textContent = form.cur==='USD' ? '$'+s : s+' '+T.lbpSym;
+  const both = form.cur==='BOTH';
+  $('amtShow').style.display = both ? 'none' : 'block';
+  $('amt2').style.display = both ? 'flex' : 'none';
+  if(!both){
+    const v = form.amts[form.cur];
+    $('amtShow').textContent = typed(v, form.cur);
+    $('amtShow').classList.toggle('ph', !v);
+  } else {
+    document.querySelectorAll('#amt2 .abox').forEach(b=>{
+      const c = b.dataset.a, sp = b.querySelector('span');
+      b.classList.toggle('on', form.active===c);
+      sp.textContent = typed(form.amts[c], c);
+      sp.classList.toggle('ph', !form.amts[c]);
+    });
+  }
 }
 function renderChips(){
   const list = data.cats[form.type];
@@ -685,6 +733,7 @@ function setType(t){
 }
 function setCur(c){
   form.cur = c;
+  if(c!=='BOTH') form.active = c;
   document.querySelectorAll('#curSeg button').forEach(b=>b.classList.toggle('on',b.dataset.c===c));
   showAmount();
 }
@@ -694,10 +743,17 @@ function openSheet(item, type){
   editingId = item ? item.id : null;
   sheetMode = type; setTitle();
   $('delBtn').style.display = item ? 'block' : 'none';
-  form.amt = item ? String(item.amount) : '';
+  form.amts = {USD:'', LBP:''};
+  let mode = data.lastCur || 'USD';
+  if(item){
+    const g = groupOf(item.id);
+    g.forEach(i=> form.amts[i.cur] = String(i.amount));
+    mode = g.length>1 ? 'BOTH' : item.cur;
+  }
+  form.active = mode==='BOTH' ? 'USD' : mode;
   form.cat = item ? item.cat : null;
   setType(item ? item.type : type);
-  setCur(item ? item.cur : (data.lastCur||'USD'));
+  setCur(mode);
   $('fNote').value = item ? (item.note||'') : '';
   $('newCatName').value = '';
   const thisMonth = ymKey(view)===ymKey(new Date());
@@ -715,10 +771,12 @@ function closeSheet(force){
 }
 
 /* ---------- Several entries at once ---------- */
-function formIsEmpty(){ return !form.amt && (!form.cat || form.cat===NEW_CAT) && !$('fNote').value.trim(); }
+function formIsEmpty(){ return !form.amts.USD && !form.amts.LBP && (!form.cat || form.cat===NEW_CAT) && !$('fNote').value.trim(); }
+// Returns one entry: {type, cat, note, date, parts:[{cur, amount}, ...]}
 function readForm(){
-  const amount = parseFloat(form.amt);
-  if(!(amount>0)) { toast(T.tAmount); return null; }
+  const curs = form.cur==='BOTH' ? ['USD','LBP'] : [form.cur];
+  const parts = curs.map(c=>({cur:c, amount:parseFloat(form.amts[c])})).filter(p=> p.amount>0);
+  if(!parts.length) { toast(T.tAmount); return null; }
   let cat = form.cat;
   if(cat===NEW_CAT){
     cat = $('newCatName').value.trim();
@@ -727,10 +785,11 @@ function readForm(){
   }
   if(!cat){ toast(T.tPickCat); return null; }
   const date = $('fDate').value || todayStr();
-  return { type:form.type, amount, cur:form.cur, cat, note:$('fNote').value.trim(), date };
+  return { type:form.type, cat, note:$('fNote').value.trim(), date, parts };
 }
 function clearForm(){
-  form.amt = ''; form.cat = null;
+  form.amts = {USD:'', LBP:''}; form.cat = null;
+  form.active = form.cur==='BOTH' ? 'USD' : form.cur;
   $('fNote').value = ''; $('newCatName').value = '';
   showAmount(); renderChips();
 }
@@ -740,7 +799,7 @@ function renderPending(){
   box.innerHTML = `<h4>${T.ready(pending.length)}</h4>` + pending.map((r,i)=>
     `<div class="p-row"><span>${icon(r.cat)}</span>
       <span class="p-name">${esc(catName(r.cat))}${r.note?' <small>· '+esc(r.note)+'</small>':''}${r.date!==todayStr()?' <span class="p-date">· 📅 '+new Date(r.date+'T00:00').getDate()+' '+T.months[new Date(r.date+'T00:00').getMonth()]+'</span>':''}</span>
-      <b class="${r.type}">${r.type==='in'?'+':'-'}${fmt(r.amount,r.cur)}</b>
+      <b class="${r.type}">${partsText(r.parts,r.type)}</b>
       <button data-i="${i}">✕</button></div>`).join('');
   $('saveBtn').textContent = pending.length ? T.saveAll(pending.length) : T.save;
 }
@@ -757,15 +816,19 @@ $('moreBtn').onclick = ()=>{
 };
 
 function press(k){
-  if(k==='back'){ form.amt = form.amt.slice(0,-1); }
-  else if(k==='.'){ if(form.cur==='USD' && !form.amt.includes('.')) form.amt = (form.amt||'0')+'.'; }
+  const c = form.cur==='BOTH' ? form.active : form.cur;
+  let a = form.amts[c];
+  if(k==='back'){ a = a.slice(0,-1); }
+  else if(k==='.'){ if(c==='USD' && !a.includes('.')) a = (a||'0')+'.'; }
   else {
-    if(form.amt.includes('.') && form.amt.split('.')[1].length>=2) return;
-    if(form.amt.replace('.','').length>=12) return;
-    form.amt = (form.amt==='0' ? '' : form.amt) + k;
+    if(a.includes('.') && a.split('.')[1].length>=2) return;
+    if(a.replace('.','').length>=12) return;
+    a = (a==='0' ? '' : a) + k;
   }
+  form.amts[c] = a;
   showAmount();
 }
+$('amt2').onclick = e=>{ const b=e.target.closest('.abox'); if(!b) return; form.active=b.dataset.a; showAmount(); };
 document.querySelectorAll('.date-row button').forEach(b=>b.onclick=()=>{ $('fDate').value = dayStr(+b.dataset.d); markDate(); });
 $('fDate').onchange = markDate;
 $('pad').onclick = e=>{ const b=e.target.closest('button'); if(b) press(b.dataset.k || b.textContent); };
@@ -790,7 +853,9 @@ $('saveBtn').onclick = ()=>{
   let recs = [];
   if(editingId){
     const rec = readForm(); if(!rec) return;
-    Object.assign(data.items.find(i=>i.id===editingId), rec);
+    const old = groupOf(editingId);
+    data.items = data.items.filter(i=> !old.includes(i));
+    addEntry(rec, old[0].created);
     recs = [rec];
   } else {
     // Whatever is still typed in the form gets saved too
@@ -800,7 +865,7 @@ $('saveBtn').onclick = ()=>{
     }
     recs = pending;
     const now = Date.now();
-    recs.forEach((r,n)=> data.items.push({ id:(now+n).toString(36)+Math.random().toString(36).slice(2,6), created:now+n, ...r }));
+    recs.forEach((r,n)=> addEntry(r, now+n));
   }
   data.lastCur = form.cur;
   save();
@@ -809,9 +874,20 @@ $('saveBtn').onclick = ()=>{
   const n = recs.length;
   closeSheet(true); render(); toast(n>1 ? T.tSavedN(n) : T.tSaved);
 };
+// Saves one entry; if it has both $ and lira, it becomes two linked items
+function addEntry(e, created){
+  const newId = ()=> Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+  const group = e.parts.length>1 ? 'g'+newId() : null;
+  e.parts.forEach(p=>{
+    const it = { id:newId(), created, type:e.type, amount:p.amount, cur:p.cur, cat:e.cat, note:e.note, date:e.date };
+    if(group) it.group = group;
+    data.items.push(it);
+  });
+}
 $('delBtn').onclick = ()=>{
   if(!editingId || !confirm(T.cDel)) return;
-  data.items = data.items.filter(i=>i.id!==editingId);
+  const old = groupOf(editingId);
+  data.items = data.items.filter(i=> !old.includes(i));
   save(); closeSheet(true); render(); toast(T.tDeleted);
 };
 $('closeBtn').onclick = closeSheet;
@@ -852,13 +928,13 @@ function buildPrint(){
   // table
   h += `<div class="pr-title">${T.pDetails}</div>
     <table class="pr"><thead><tr><th>${T.pDate}</th><th>${T.pType}</th><th>${T.pCat}</th><th>${T.pNote}</th><th style="text-align:end">${T.pAmount}</th></tr></thead><tbody>`;
-  items.forEach(i=>{
+  entriesOf(items).forEach(i=>{
     const d = new Date(i.date+'T00:00');
     h += `<tr><td>${d.getDate()} ${T.months[d.getMonth()]}</td>
       <td>${i.type==='in'?T.typeIn:T.typeOut}</td>
       <td>${icon(i.cat)} ${esc(catName(i.cat))}</td>
       <td>${esc(i.note||'')}</td>
-      <td class="amt ${i.type}">${i.type==='in'?'+':'-'}${fmt(i.amount,i.cur)}</td></tr>`;
+      <td class="amt ${i.type}">${partsText(i.parts,i.type)}</td></tr>`;
   });
   h += `</tbody></table><div class="pr-foot">${T.pFoot}</div>`;
   $('printArea').innerHTML = h;
