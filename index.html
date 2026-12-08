@@ -114,16 +114,22 @@
   .type-toggle button.on[data-type=out]{background:var(--out);color:#fff;font-weight:600}
   .type-toggle button.on[data-type=in]{background:var(--in);color:#fff;font-weight:600}
 
-  .amount{text-align:center;padding:8px 0 4px}
-  .amount .num{font-size:36px;font-weight:700;direction:ltr;unicode-bidi:isolate;min-height:44px}
-  .amount .num.ph{color:var(--ph)}
-  .amt2{display:none;gap:8px;justify-content:center;margin:2px 0 4px}
-  .abox{flex:1;max-width:210px;background:var(--bg);border-radius:16px;padding:6px 8px 8px;border:2px solid transparent}
+  /* Amount boxes: dollars and lira side by side; the phone keyboard opens when you tap one */
+  .amt2{display:flex;gap:8px;margin:12px 0 2px}
+  .abox{flex:1;display:block;background:var(--bg);border-radius:16px;padding:6px 10px 6px;border:2px solid transparent;text-align:center;cursor:text}
+  .abox:focus-within{border-color:var(--pink);background:var(--pink-soft)}
   .abox small{display:block;font-size:11px;color:var(--muted)}
-  .abox span{display:block;font-size:20px;font-weight:700;direction:ltr;unicode-bidi:isolate;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .abox input{background:transparent;padding:2px 0;text-align:center;font-size:24px;font-weight:700;direction:ltr;box-shadow:none !important}
+  .chg-toggle{display:block;margin:2px auto 4px;border:0;background:transparent;color:var(--muted);font-size:13px;padding:6px 10px;border-radius:12px}
+  .chg-toggle.on{color:var(--pink-deep);font-weight:600}
+  .chg{display:none;background:var(--lav-soft);border-radius:16px;padding:8px 10px;margin-bottom:6px;text-align:center}
+  .chg.show{display:block}
+  .chg small{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+  .chg-row{display:flex;gap:8px;align-items:center}
+  .chg-row .cur{margin:0;flex:none}
+  .chg-row input{flex:1;min-width:0;background:var(--card);text-align:center;font-size:20px;font-weight:700;direction:ltr}
   .pline{display:block;direction:ltr;unicode-bidi:isolate;white-space:nowrap}
-  .abox span.ph{color:var(--ph)}
-  .abox.on{border-color:var(--pink);background:var(--pink-soft)}
+  .pline.chg-line{color:var(--muted);font-size:13px;font-weight:600}
   .cur{display:inline-flex;background:var(--bg);border-radius:14px;padding:3px;margin-top:4px}
   .cur button{border:0;background:transparent;padding:6px 16px;border-radius:11px;font-size:14px;color:var(--muted)}
   .cur button.on{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 2px 6px rgba(0,0,0,.06)}
@@ -147,9 +153,6 @@
   #fDate.past{box-shadow:0 0 0 2px var(--pink)}
   .p-row .p-date{font-size:11px;color:var(--muted)}
 
-  .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;direction:ltr;margin-top:6px}
-  .pad button{border:0;background:var(--bg);border-radius:14px;padding:10px 0;font-size:20px;font-weight:500}
-  .pad button:active{background:var(--pink-soft)}
   .actions{display:flex;gap:8px;margin-top:12px;position:sticky;bottom:calc(-16px - env(safe-area-inset-bottom));background:var(--card);padding:8px 0 calc(16px + env(safe-area-inset-bottom));margin-bottom:calc(-16px - env(safe-area-inset-bottom))}
   .more{flex:1;border:2px dashed var(--pink);background:var(--card);border-radius:18px;padding:12px;font-size:15px;font-weight:600;color:var(--pink-deep)}
   .save{flex:1.3;border:0;border-radius:18px;padding:14px;font-size:16px;font-weight:700;color:#fff;
@@ -282,16 +285,18 @@
       <button data-t="typeIn" data-type="in"></button>
     </div>
 
-    <div class="amount">
-      <div class="num" id="amtShow">0</div>
-      <div class="amt2" id="amt2">
-        <button class="abox" data-a="USD"><small data-t="usd"></small><span></span></button>
-        <button class="abox" data-a="LBP"><small data-t="lbp"></small><span></span></button>
-      </div>
-      <div class="cur" id="curSeg">
-        <button data-c="USD" data-t="usd"></button>
-        <button data-c="LBP" data-t="lbp"></button>
-        <button data-c="BOTH" data-t="both"></button>
+    <!-- Fill one box or both (part in dollars, part in lira) -->
+    <div class="amt2">
+      <label class="abox"><small data-t="usd"></small><input id="amtUSD" inputmode="decimal" autocomplete="off" placeholder="0"></label>
+      <label class="abox"><small data-t="lbp"></small><input id="amtLBP" inputmode="numeric" autocomplete="off" placeholder="0"></label>
+    </div>
+    <!-- Change given back in the other currency -->
+    <button class="chg-toggle" id="chgToggle" data-t="chgQ"></button>
+    <div class="chg" id="chgBox">
+      <small id="chgLbl"></small>
+      <div class="chg-row">
+        <div class="cur" id="chgCur"><button data-c="USD">$</button><button data-c="LBP" data-t="lbpSym"></button></div>
+        <input id="amtChg" inputmode="decimal" autocomplete="off" placeholder="0">
       </div>
     </div>
 
@@ -308,13 +313,6 @@
       <button data-d="0" data-t="today"></button>
       <button data-d="1" data-t="yesterday"></button>
       <input id="fDate" type="date">
-    </div>
-
-    <div class="pad" id="pad">
-      <button>1</button><button>2</button><button>3</button>
-      <button>4</button><button>5</button><button>6</button>
-      <button>7</button><button>8</button><button>9</button>
-      <button>.</button><button>0</button><button data-k="back">⌫</button>
     </div>
 
     <div class="pending" id="pending"></div>
@@ -402,6 +400,7 @@ const LANGS = {
     cClose:n=>`في ${n} شغلات بعد ما انحفظو. بدك تسكّري بلا حفظ؟`, cDel:'أكيد بدك تمحيه؟',
     cImport:'هيدا رح يبدّل كل شي موجود بالمعلومات يلي بالنسخة. أكيد؟',
     carry:'من الشهر الماضي',
+    chgQ:'💱 في فراطة بعملة تانية؟', chgOut:'رجعلي فراطة', chgIn:'رجّعت فراطة',
     who:'مين عم يستعمل التطبيق؟', girl:'👧 بنت', boy:'👦 شب', colors:'الألوان 🎨',
     m:{ hello:'أهلا فيك 👋', noSpend:'بعد ما صرفت شي هالشهر ✨', more:'＋ زيد كمان',
         tAmount:'اكتب المبلغ 🙂', tCatName:'اكتب اسم النوع', tPickCat:'اختار النوع 🙂', tAdded:'انزاد ✓ دخّل يلي بعدو',
@@ -432,6 +431,7 @@ const LANGS = {
     cClose:n=>`${n} items are not saved yet. Close without saving?`, cDel:'Are you sure you want to delete it?',
     cImport:'This will replace everything with the data in the backup. Are you sure?',
     carry:'From last month',
+    chgQ:'💱 Change in another currency?', chgOut:'Change I got back', chgIn:'Change I gave back',
     who:'Who uses the app?', girl:'👧 Girl', boy:'👦 Boy', colors:'Colors 🎨',
     m:{ hello:'Hi there 👋' },
     lockTitle:'Activation needed 🔒', lockMsg:'Send this code to the app owner to get your activation code.', yourId:'Your device code',
@@ -459,6 +459,7 @@ const LANGS = {
     cClose:n=>`${n} éléments ne sont pas enregistrés. Fermer quand même ?`, cDel:'Tu es sûre de vouloir supprimer ?',
     cImport:'Cela remplacera toutes les données par la sauvegarde. Tu es sûre ?',
     carry:'Du mois dernier',
+    chgQ:'💱 Monnaie dans une autre devise ?', chgOut:'Monnaie reçue', chgIn:'Monnaie rendue',
     who:"Qui utilise l'appli ?", girl:'👧 Fille', boy:'👦 Garçon', colors:'Couleurs 🎨',
     m:{ hello:'Salut 👋', cDel:'Tu es sûr de vouloir supprimer ?', cImport:'Cela remplacera toutes les données par la sauvegarde. Tu es sûr ?' },
     lockTitle:'Activation requise 🔒', lockMsg:"Envoie ce code à la propriétaire de l'appli pour recevoir ton code d'activation.", yourId:'Code de ton appareil',
@@ -476,19 +477,19 @@ const CAT_NAMES = {
   'لبس':{en:'Clothes',fr:'Vêtements'}, 'مكياج':{en:'Makeup',fr:'Maquillage'}, 'صحة':{en:'Health',fr:'Santé'},
   'بيت':{en:'Home',fr:'Maison'}, 'طلعات':{en:'Outings',fr:'Sorties'}, 'هدايا':{en:'Gifts',fr:'Cadeaux'},
   'أخرى':{en:'Other',fr:'Autre'}, 'معاش':{en:'Salary',fr:'Salaire'}, 'شغل إضافي':{en:'Extra work',fr:'Travail en plus'},
-  'هدية':{en:'Gift',fr:'Cadeau'}
+  'هدية':{en:'Gift',fr:'Cadeau'}, 'تصريف':{en:'Exchange',fr:'Change'}
 };
 
 /* ---------- Data ---------- */
 const KEY = 'masari-data-v2';
 const SETTINGS_KEY = 'masari-settings';
 const DEFAULT_CATS = {
-  out: ['أكل','قهوة','بنزين','مواصلات','فواتير','تلفون','لبس','مكياج','صحة','بيت','طلعات','هدايا','أخرى'],
-  in:  ['معاش','شغل إضافي','هدية','أخرى']
+  out: ['أكل','قهوة','بنزين','مواصلات','فواتير','تلفون','لبس','مكياج','صحة','بيت','طلعات','هدايا','تصريف','أخرى'],
+  in:  ['معاش','شغل إضافي','هدية','تصريف','أخرى']
 };
 const ICONS = {
   'أكل':'🍽️','قهوة':'☕','بنزين':'⛽','مواصلات':'🚕','فواتير':'💡','تلفون':'📱','لبس':'👗','مكياج':'💄',
-  'صحة':'💊','بيت':'🏠','طلعات':'🎀','هدايا':'🎁','أخرى':'✨','معاش':'💼','شغل إضافي':'💪','هدية':'🎁'
+  'صحة':'💊','بيت':'🏠','طلعات':'🎀','هدايا':'🎁','أخرى':'✨','معاش':'💼','شغل إضافي':'💪','هدية':'🎁','تصريف':'💱'
 };
 const icon = c => ICONS[c] || (settings.gender==='m' ? '🔹' : '🌷');
 
@@ -561,16 +562,23 @@ let data = load();
 let view = new Date(); view.setDate(1);
 let filter = 'all';
 let editingId = null;
-// cur: 'USD', 'LBP' or 'BOTH' (part in dollars and part in lira). active = which box the keypad types into
-let form = { type:'out', cur:'USD', cat:null, amts:{USD:'',LBP:''}, active:'USD' };
+// chg = is there change given back in another currency; chgCur = its currency
+let form = { type:'out', cat:null, chg:false, chgCur:'LBP' };
 let pending = [];   // entries waiting to be saved together
 
 function load(){
   try{
     const d = JSON.parse(localStorage.getItem(KEY));
-    if(d && Array.isArray(d.items)) { d.cats = d.cats || structuredClone(DEFAULT_CATS); return d; }
+    if(d && Array.isArray(d.items)) { d.cats = d.cats || structuredClone(DEFAULT_CATS); addExchangeCat(d); return d; }
   }catch(e){}
   return { items:[], cats:structuredClone(DEFAULT_CATS), lastCur:'USD' };
+}
+// Older saved lists don't have the "exchange" category yet: add it before "other"
+function addExchangeCat(d){
+  ['out','in'].forEach(t=>{
+    const l = d.cats[t];
+    if(l && !l.includes('تصريف')){ const o = l.indexOf('أخرى'); o<0 ? l.push('تصريف') : l.splice(o,0,'تصريف'); }
+  });
 }
 function save(){
   try{ localStorage.setItem(KEY, JSON.stringify(data)); }
@@ -598,7 +606,11 @@ function markDate(){
   $('fDate').classList.toggle('past', !!v && v!==dayStr(0) && v!==dayStr(1));
 }
 function esc(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-function sum(list, type){ return list.filter(i=>i.type===type).reduce((s,i)=>s+i.amount,0); }
+// Money that came in ('in') or went out ('out'). Change is saved as a negative amount,
+// so change you got back counts as money in, and change you gave back counts as money out.
+function sum(list, type){
+  return list.reduce((s,i)=>{ const v = (i.type==='in'?1:-1)*i.amount; return s + (type==='in' ? Math.max(v,0) : Math.max(-v,0)); }, 0);
+}
 
 /* ---------- Language & theme ---------- */
 const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
@@ -673,11 +685,14 @@ function entriesOf(items){
     if(i.group) seen[i.group] = e;
     out.push(e);
   });
-  out.forEach(e=> e.parts.sort((a,b)=> a.cur==='USD' ? -1 : 1));
+  out.forEach(e=> e.parts.sort((a,b)=> ((a.amount<0)-(b.amount<0)) || (a.cur===b.cur ? 0 : a.cur==='USD' ? -1 : 1)));
   return out;
 }
-// One line per currency, each kept left-to-right so the minus sign stays in front
-const partsText = (parts,type)=> parts.map(p=> `<span class="pline">${type==='in'?'+':'-'}${fmt(p.amount,p.cur)}</span>`).join('');
+// One line per currency, each kept left-to-right so the minus sign stays in front. Change lines get 💱
+const partsText = (parts,type)=> parts.map(p=>{
+  const isChg = p.amount<0, plus = (type==='in') !== isChg;
+  return `<span class="pline${isChg?' chg-line':''}">${plus?'+':'-'}${fmt(Math.abs(p.amount),p.cur)}${isChg?' 💱':''}</span>`;
+}).join('');
 function monthItems(){
   const k = ymKey(view);
   return data.items.filter(i=>i.date.startsWith(k)).sort((a,b)=> b.date.localeCompare(a.date) || b.created-a.created);
@@ -709,7 +724,7 @@ function render(){
   // Category breakdown
   let ch='';
   ['USD','LBP'].forEach(cur=>{
-    const exps = items.filter(i=>i.type==='out' && i.cur===cur);
+    const exps = items.filter(i=>i.type==='out' && i.cur===cur && i.amount>0 && i.cat!=='تصريف');
     if(!exps.length) return;
     const by = {};
     exps.forEach(i=> by[i.cat]=(by[i.cat]||0)+i.amount);
@@ -734,32 +749,38 @@ function render(){
     </div>`;
   }).join('') : `<div class="empty">${T.emptyList}</div>`;
 
-  if($('sheetBg').classList.contains('show')){ showAmount(); renderChips(); renderPending(); setTitle(); }
+  if($('sheetBg').classList.contains('show')){ renderChips(); renderPending(); setTitle(); setChg(form.chg); }
 }
 
 /* ---------- Entry sheet ---------- */
-function typed(str, cur){
-  if(!str) return cur==='USD' ? '$0' : '0 '+T.lbpSym;
-  const [a,dec] = str.split('.');
-  const s = Number(a||0).toLocaleString('en-US') + (dec!==undefined ? '.'+dec : '');
-  return cur==='USD' ? '$'+s : s+' '+T.lbpSym;
-}
-function showAmount(){
-  const both = form.cur==='BOTH';
-  $('amtShow').style.display = both ? 'none' : 'block';
-  $('amt2').style.display = both ? 'flex' : 'none';
-  if(!both){
-    const v = form.amts[form.cur];
-    $('amtShow').textContent = typed(v, form.cur);
-    $('amtShow').classList.toggle('ph', !v);
-  } else {
-    document.querySelectorAll('#amt2 .abox').forEach(b=>{
-      const c = b.dataset.a, sp = b.querySelector('span');
-      b.classList.toggle('on', form.active===c);
-      sp.textContent = typed(form.amts[c], c);
-      sp.classList.toggle('ph', !form.amts[c]);
-    });
+// Reads a typed amount; accepts Arabic digits and a comma used as decimal point
+function toLatin(v){ return String(v||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)); }
+function parseAmt(v, cur){
+  v = toLatin(v).replace(/٫/g,'.').replace(/\s/g,'');
+  if(cur==='LBP') v = v.replace(/\D/g,'');
+  else {
+    if(!v.includes('.') && /^\d+[,،]\d{1,2}$/.test(v)) v = v.replace(/[,،]/,'.');
+    v = v.replace(/[,،]/g,'');
   }
+  const n = parseFloat(v);
+  return isFinite(n) ? n : 0;
+}
+// Lira box: adds the thousands commas while typing (9000000 → 9,000,000)
+function liraFormat(el){
+  const d = toLatin(el.value).replace(/\D/g,'').slice(0,13);
+  el.value = d ? Number(d).toLocaleString('en-US') : '';
+}
+function putAmt(el, cur, n){ el.value = n ? (cur==='LBP' ? Math.round(n).toLocaleString('en-US') : String(n)) : ''; }
+function setChg(on){
+  form.chg = on;
+  $('chgToggle').classList.toggle('on', on);
+  $('chgBox').classList.toggle('show', on);
+  $('chgLbl').textContent = form.type==='in' ? T.chgIn : T.chgOut;
+}
+function setChgCur(c){
+  form.chgCur = c;
+  document.querySelectorAll('#chgCur button').forEach(b=>b.classList.toggle('on', b.dataset.c===c));
+  if(c==='LBP') liraFormat($('amtChg'));
 }
 function renderChips(){
   const list = data.cats[form.type];
@@ -773,13 +794,8 @@ function setType(t){
   form.type = t;
   if(!data.cats[t].includes(form.cat)) form.cat = null;
   document.querySelectorAll('#typeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.type===t));
+  $('chgLbl').textContent = t==='in' ? T.chgIn : T.chgOut;
   renderChips();
-}
-function setCur(c){
-  form.cur = c;
-  if(c!=='BOTH') form.active = c;
-  document.querySelectorAll('#curSeg button').forEach(b=>b.classList.toggle('on',b.dataset.c===c));
-  showAmount();
 }
 let sheetMode = 'out';
 function setTitle(){ $('sheetTitle').textContent = editingId ? T.edit : (sheetMode==='in' ? T.newIn : T.newOut); }
@@ -787,17 +803,17 @@ function openSheet(item, type){
   editingId = item ? item.id : null;
   sheetMode = type; setTitle();
   $('delBtn').style.display = item ? 'block' : 'none';
-  form.amts = {USD:'', LBP:''};
-  let mode = data.lastCur || 'USD';
+  $('amtUSD').value = ''; $('amtLBP').value = ''; $('amtChg').value = '';
+  let chg = false, chgCur = 'LBP';
   if(item){
-    const g = groupOf(item.id);
-    g.forEach(i=> form.amts[i.cur] = String(i.amount));
-    mode = g.length>1 ? 'BOTH' : item.cur;
+    groupOf(item.id).forEach(i=>{
+      if(i.amount<0){ chg = true; chgCur = i.cur; putAmt($('amtChg'), i.cur, -i.amount); }
+      else putAmt($('amt'+i.cur), i.cur, i.amount);
+    });
   }
-  form.active = mode==='BOTH' ? 'USD' : mode;
   form.cat = item ? item.cat : null;
   setType(item ? item.type : type);
-  setCur(mode);
+  setChgCur(chgCur); setChg(chg);
   $('fNote').value = item ? (item.note||'') : '';
   $('newCatName').value = '';
   const thisMonth = ymKey(view)===ymKey(new Date());
@@ -815,12 +831,18 @@ function closeSheet(force){
 }
 
 /* ---------- Several entries at once ---------- */
-function formIsEmpty(){ return !form.amts.USD && !form.amts.LBP && (!form.cat || form.cat===NEW_CAT) && !$('fNote').value.trim(); }
+function formIsEmpty(){ return !$('amtUSD').value.trim() && !$('amtLBP').value.trim() && (!form.cat || form.cat===NEW_CAT) && !$('fNote').value.trim(); }
 // Returns one entry: {type, cat, note, date, parts:[{cur, amount}, ...]}
 function readForm(){
-  const curs = form.cur==='BOTH' ? ['USD','LBP'] : [form.cur];
-  const parts = curs.map(c=>({cur:c, amount:parseFloat(form.amts[c])})).filter(p=> p.amount>0);
+  const parts = [];
+  const usd = parseAmt($('amtUSD').value,'USD'), lbp = parseAmt($('amtLBP').value,'LBP');
+  if(usd>0) parts.push({cur:'USD', amount:usd});
+  if(lbp>0) parts.push({cur:'LBP', amount:lbp});
   if(!parts.length) { toast(T.tAmount); return null; }
+  if(form.chg){
+    const c = parseAmt($('amtChg').value, form.chgCur);
+    if(c>0) parts.push({cur:form.chgCur, amount:-c});   // change is saved as a negative amount
+  }
   let cat = form.cat;
   if(cat===NEW_CAT){
     cat = $('newCatName').value.trim();
@@ -832,10 +854,10 @@ function readForm(){
   return { type:form.type, cat, note:$('fNote').value.trim(), date, parts };
 }
 function clearForm(){
-  form.amts = {USD:'', LBP:''}; form.cat = null;
-  form.active = form.cur==='BOTH' ? 'USD' : form.cur;
+  $('amtUSD').value = ''; $('amtLBP').value = ''; $('amtChg').value = '';
+  form.cat = null; setChg(false);
   $('fNote').value = ''; $('newCatName').value = '';
-  showAmount(); renderChips();
+  renderChips();
 }
 function renderPending(){
   const box = $('pending');
@@ -854,37 +876,21 @@ $('pending').onclick = e=>{
 $('moreBtn').onclick = ()=>{
   const rec = readForm(); if(!rec) return;
   pending.push(rec);
-  data.lastCur = form.cur;
   clearForm(); renderPending();
   toast(T.tAdded);
 };
 
-function press(k){
-  const c = form.cur==='BOTH' ? form.active : form.cur;
-  let a = form.amts[c];
-  if(k==='back'){ a = a.slice(0,-1); }
-  else if(k==='.'){ if(c==='USD' && !a.includes('.')) a = (a||'0')+'.'; }
-  else {
-    if(a.includes('.') && a.split('.')[1].length>=2) return;
-    if(a.replace('.','').length>=12) return;
-    a = (a==='0' ? '' : a) + k;
-  }
-  form.amts[c] = a;
-  showAmount();
-}
-$('amt2').onclick = e=>{ const b=e.target.closest('.abox'); if(!b) return; form.active=b.dataset.a; showAmount(); };
+$('amtLBP').oninput = ()=> liraFormat($('amtLBP'));
+$('amtChg').oninput = ()=>{ if(form.chgCur==='LBP') liraFormat($('amtChg')); };
+$('chgToggle').onclick = ()=>{ setChg(!form.chg); if(form.chg) $('amtChg').focus(); };
+document.querySelectorAll('#chgCur button').forEach(b=>b.onclick=()=> setChgCur(b.dataset.c));
 document.querySelectorAll('.date-row button').forEach(b=>b.onclick=()=>{ $('fDate').value = dayStr(+b.dataset.d); markDate(); });
 $('fDate').onchange = markDate;
-$('pad').onclick = e=>{ const b=e.target.closest('button'); if(b) press(b.dataset.k || b.textContent); };
-// Keyboard typing works too (useful on computer)
+// Enter just closes the phone keyboard; Escape closes the sheet (on computer)
 document.addEventListener('keydown', e=>{
-  if(!$('sheetBg').classList.contains('show') || e.target.tagName==='INPUT') return;
-  if(/^[0-9]$/.test(e.key)) press(e.key);
-  else if(e.key==='.') press('.');
-  else if(e.key==='Backspace') press('back');
-  else if(e.key==='Enter') $('saveBtn').click();
-  else if(e.key==='+') $('moreBtn').click();
-  else if(e.key==='Escape') closeSheet();
+  if(!$('sheetBg').classList.contains('show')) return;
+  if(e.key==='Escape') closeSheet();
+  else if(e.key==='Enter' && e.target.tagName==='INPUT'){ e.preventDefault(); e.target.blur(); }
 });
 
 $('chips').onclick = e=>{
@@ -911,7 +917,6 @@ $('saveBtn').onclick = ()=>{
     const now = Date.now();
     recs.forEach((r,n)=> addEntry(r, now+n));
   }
-  data.lastCur = form.cur;
   save();
   const last = recs[recs.length-1];
   const d = new Date(last.date+'T00:00'); view = new Date(d.getFullYear(), d.getMonth(), 1);
@@ -939,7 +944,6 @@ $('sheetBg').onclick = e=>{ if(e.target===$('sheetBg')) closeSheet(); };
 $('addOut').onclick = ()=>openSheet(null,'out');
 $('addIn').onclick = ()=>openSheet(null,'in');
 document.querySelectorAll('#typeSeg button').forEach(b=>b.onclick=()=>setType(b.dataset.type));
-document.querySelectorAll('#curSeg button').forEach(b=>b.onclick=()=>setCur(b.dataset.c));
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
   filter=b.dataset.f; document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b)); render();
 });
@@ -1008,6 +1012,7 @@ $('importFile').onchange = e=>{
       if(!Array.isArray(d.items)) throw 0;
       if(!confirm(T.cImport)) return;
       d.cats = d.cats || structuredClone(DEFAULT_CATS);
+      addExchangeCat(d);
       data = d; save(); render(); toast(T.tImported);
     }catch(err){ toast(T.tBadFile); }
   };
